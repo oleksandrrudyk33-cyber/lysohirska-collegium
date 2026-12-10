@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Craft" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/craft.gd" id="1_craft"]
+
+[resource]
+script = ExtResource("1_craft")
+id = "honcharstvo"
+display_name = "Гончарство"
+product = "Глеки, горщики"
+minigame = "Ліплення на крузі"
+magic_use = "Посуд для води з криниці й застави імен"
+mentor = "Пилипко Запічок"
+income_min_talan = 3
+income_max_talan = 7

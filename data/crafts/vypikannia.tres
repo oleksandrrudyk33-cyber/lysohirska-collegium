@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Craft" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/craft.gd" id="1_craft"]
+
+[resource]
+script = ExtResource("1_craft")
+id = "vypikannia"
+display_name = "Випікання"
+product = "Пироги, калачі"
+minigame = "Тісто за рецептом"
+magic_use = "Відновлення пам'яті (+3 згадки)"
+mentor = "Пилипко Запічок"
+income_min_talan = 3
+income_max_talan = 6

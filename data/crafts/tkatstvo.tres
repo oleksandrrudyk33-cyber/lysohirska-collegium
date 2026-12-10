@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Craft" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/craft.gd" id="1_craft"]
+
+[resource]
+script = ExtResource("1_craft")
+id = "tkatstvo"
+display_name = "Ткацтво й вишивка"
+product = "Рушники, хустки, нитки"
+minigame = "Підбір нитки й візерунка"
+magic_use = "Нитки для магії зв'язку"
+mentor = "Рута Кринична"
+income_min_talan = 3
+income_max_talan = 8

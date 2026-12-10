@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Craft" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/craft.gd" id="1_craft"]
+
+[resource]
+script = ExtResource("1_craft")
+id = "pysankarstvo"
+display_name = "Писанкарство"
+product = "Обереги з візерунками"
+minigame = "Малювання воском за зразком"
+magic_use = "Знаки для заклять, захисні печаті"
+mentor = "Лука Бескид"
+income_min_talan = 3
+income_max_talan = 8
