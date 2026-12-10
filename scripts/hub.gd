@@ -564,16 +564,38 @@ func _choices(options: Array) -> void:
 	for option in options:
 		_button(actions, str(option["text"]), Dialogue.choose.bind(int(option["index"])))
 
+const SUGGESTED_NAMES := ["Мирон", "Оляна", "Тарас", "Соломія", "Захар", "Яринка"]
+
 func _name_request() -> void:
 	_clear(actions)
 	_label(actions, "Як тебе звати?")
 	var field := LineEdit.new()
 	field.placeholder_text = "Ім'я героя"
 	field.max_length = 40
+	field.virtual_keyboard_enabled = true
+	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	field.custom_minimum_size.y = 52
 	actions.add_child(field)
-	_button(actions, "Підтвердити", func(): _submit_name(field.text))
 	field.text_submitted.connect(_submit_name)
-	field.grab_focus()
+	field.focus_entered.connect(func():
+		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+			DisplayServer.virtual_keyboard_show(field.text))
+	_button(actions, "Підтвердити", func(): _submit_name(field.text))
+	# Запасні шляхи для планшета/телефона, де екранна клавіатура не з'являється.
+	if OS.has_feature("web"):
+		_button(actions, "Ввести через вікно браузера", func():
+			var typed = JavaScriptBridge.eval("window.prompt('Як тебе звати?', '')", true)
+			if typed != null and str(typed).strip_edges() != "":
+				field.text = str(typed).strip_edges()
+				_submit_name(field.text))
+	_label(actions, "Або обери ім'я:", 16)
+	var row := HFlowContainer.new()
+	actions.add_child(row)
+	for n in SUGGESTED_NAMES:
+		_button(row, n, _submit_name.bind(n))
+	_button(actions, "Лишити «Мандрівник»", _submit_name.bind("Мандрівник"))
+	if not OS.has_feature("web") or not DisplayServer.is_touchscreen_available():
+		field.grab_focus()
 
 func _submit_name(value: String) -> void:
 	if not value.strip_edges().is_empty():
