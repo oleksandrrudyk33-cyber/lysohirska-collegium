@@ -17,12 +17,15 @@ signal game_finished(ending_id: String)
 
 const CHAPTERS_PATH := "res://data/story/chapters.json"
 const QUESTS_PATH := "res://data/story/quests.json"
+const EVENTS_PATH := "res://data/story/events.json"
+const EVENT_CHANCE := 0.35
 const DIALOGUE_DIR := "res://data/dialogues/"
 
 var chapters: Array = []
 var scenes: Dictionary = {}  # id -> scene (з полем chapter)
 var scene_order: Array = []
 var quests: Dictionary = {}
+var events: Array = []
 var unlocked: Dictionary = {}  # id необов'язкових сцен, відкритих командою @unlock
 var finished_ending: String = ""
 var current_scene_id: String = ""
@@ -34,6 +37,7 @@ func _ready() -> void:
 	_load()
 	Dialogue.scene_finished.connect(_on_dialogue_finished)
 	Dialogue.ending_reached.connect(_on_ending)
+	Economy.tuition_paid.connect(_on_tuition_paid)
 
 
 func _load() -> void:
@@ -49,6 +53,7 @@ func _load() -> void:
 			s["day"] = int(s.get("day", 1))
 			scenes[s["id"]] = s
 			scene_order.append(s["id"])
+	events = _read_json(EVENTS_PATH, [])
 	var q: Variant = _read_json(QUESTS_PATH, {})
 	quests = q if typeof(q) == TYPE_DICTIONARY else {}
 
@@ -156,6 +161,13 @@ func begin_next_mandatory() -> bool:
 
 
 func _on_dialogue_finished(id: String) -> void:
+	if id.begins_with("event:"):
+		var eid := id.substr(6)
+		GameState.set_flag("event_done_" + eid)
+		scene_completed.emit(id)
+		if finished_ending == "":
+			Calendar.advance_slot()
+		return
 	if not scenes.has(id):
 		return
 	var s: Dictionary = scenes[id]
@@ -199,6 +211,74 @@ func chapter_progress() -> Dictionary:
 	return {"done": done, "total": chapters.size()}
 
 
+# ---------- випадкові події ----------
+
+func _event_eligible(e: Dictionary) -> bool:
+	if bool(e.get("once", true)) and GameState.flag("event_done_" + e["id"]):
+		return false
+	if Calendar.season_index() < int(e.get("season_from", 0)) or Calendar.season_index() > int(e.get("season_to", 3)):
+		return false
+	if Calendar.day < int(e.get("day_from", 1)) or Calendar.day > int(e.get("day_to", 999)):
+		return false
+	var sl: int = int(e.get("slot", -1))
+	if sl >= 0 and sl != Calendar.slot:
+		return false
+	return _cond(e.get("requires", ""))
+
+
+## Детермінована (за днем і слотом) подія для вільного слота. "" — нічого не сталося.
+## Викликається UI на початку вільного слота, коли обов'язкових сцен немає.
+func roll_event() -> String:
+	if finished_ending != "" or blocking_scene() != "":
+		return ""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = Calendar.day * 131 + Calendar.slot * 17 + GameState.counter("event_salt")
+	if rng.randf() > EVENT_CHANCE:
+		return ""
+	var pool: Array = []
+	var total := 0.0
+	for e in events:
+		if _event_eligible(e):
+			pool.append(e)
+			total += float(e.get("weight", 1.0))
+	if pool.is_empty():
+		return ""
+	var pick := rng.randf() * total
+	for e in pool:
+		pick -= float(e.get("weight", 1.0))
+		if pick <= 0.0:
+			return e["id"]
+	return pool[-1]["id"]
+
+
+func begin_event(event_id: String) -> bool:
+	if Dialogue.is_active():
+		return false
+	for e in events:
+		if e["id"] == event_id:
+			return Dialogue.start(DIALOGUE_DIR + e["file"] + ".dlg", e["label"], "event:" + event_id)
+	return false
+
+
+# ---------- кубок домів ----------
+
+## Очки домів за рік: власні справи героя (@add cup_<дім> N) + детерміновані очки інших.
+func cup_points(house_id: String) -> int:
+	var idx: int = GameState.HOUSES.find(house_id)
+	var npc := 0
+	for season in range(Calendar.season_index() + 1):
+		npc += 9 + (idx * 3 + season * 2) % 5
+	return npc + GameState.counter("cup_" + house_id)
+
+
+func cup_standings() -> Array:
+	var out: Array = []
+	for h in GameState.HOUSES:
+		out.append({"house": h, "points": cup_points(h)})
+	out.sort_custom(func(a, b): return a["points"] > b["points"])
+	return out
+
+
 # ---------- квести ----------
 
 func start_quest(quest_id: String) -> void:
@@ -228,8 +308,14 @@ func active_quests() -> Array:
 
 # ---------- завершення ----------
 
+func _on_tuition_paid(semester: int) -> void:
+	if semester >= 2:
+		finish_quest("tuition")
+
+
 func _on_ending(ending_id: String) -> void:
 	finished_ending = ending_id
+	finish_quest("name_of_wind")
 	game_finished.emit(ending_id)
 
 

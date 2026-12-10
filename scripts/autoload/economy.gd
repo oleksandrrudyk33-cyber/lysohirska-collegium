@@ -18,6 +18,10 @@ const INTEREST_PER_SEASON := 0.10
 const SELL_AFTER_SEASONS := 2
 const PIE_PRICE_DRIBKY := 30
 const PIE_MEMORY := 3
+const CRAFT_ITEMS := {
+	"pysankarstvo": "pysanka", "zillievarinnia": "potion", "tkatstvo": "rushnyk",
+	"honcharstvo": "jug", "kovalstvo": "horseshoe", "rizbliarstvo": "flute", "vypikannia": "pie",
+}
 
 ## Поправка до плати від співбесіди (у талан).
 var tuition_modifier: int = 0
@@ -174,7 +178,20 @@ func work(craft_id: String, quality: float = 1.0) -> Dictionary:
 	var before: int = GameState.craft_level(craft_id)
 	var money_before: int = GameState.dribky
 	var level: int = GameState.practice_craft(craft, quality)
-	return {"ok": true, "earned": GameState.dribky - money_before, "level": level, "leveled_up": level > before and before > 0}
+	var item := ""
+	if quality >= 1.0 and CRAFT_ITEMS.has(craft_id):
+		item = CRAFT_ITEMS[craft_id]
+		GameState.inventory[item] = int(GameState.inventory.get(item, 0)) + 1
+	return {"ok": true, "earned": GameState.dribky - money_before, "level": level, "leveled_up": level > before and before > 0, "item": item}
+
+
+## Продати предмет на ярмарку за ціну ремесла рівня 1 (середня ціна).
+func sell_item(item: String) -> bool:
+	if int(GameState.inventory.get(item, 0)) < 1:
+		return false
+	GameState.inventory[item] -= 1
+	GameState.add_money(150)
+	return true
 
 
 func buy_pie() -> bool:

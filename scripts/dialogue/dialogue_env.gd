@@ -84,6 +84,15 @@ func friends_with(min_trust: int) -> int:
 	return c
 
 
+## Місце дому героя в Кубку домів (1..4).
+func cup_rank() -> int:
+	var st: Array = Story.cup_standings()
+	for i in st.size():
+		if st[i]["house"] == GameState.house:
+			return i + 1
+	return 4
+
+
 func tuition() -> int:
 	return Economy.tuition_for(1)
 

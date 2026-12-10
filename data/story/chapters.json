@@ -105,6 +105,26 @@
     "slot": 0,
     "slot_cost": 1,
     "mandatory": true
+   },
+   {
+    "id": "c1_dorm",
+    "file": "ch01",
+    "label": "dorm",
+    "day": 3,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c1_friends"
+   },
+   {
+    "id": "c1_tour",
+    "file": "ch01",
+    "label": "tour",
+    "day": 3,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c1_dorm"
    }
   ]
  },
@@ -130,6 +150,25 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c2_pokrova"
+   },
+   {
+    "id": "c2_eve",
+    "file": "ch02",
+    "label": "eve",
+    "day": 13,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c2_after",
+    "file": "ch02",
+    "label": "after",
+    "day": 15,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c2_seat"
    }
   ]
  },
@@ -193,6 +232,37 @@
     "slot": 1,
     "slot_cost": 1,
     "mandatory": true
+   },
+   {
+    "id": "c3_memory_hole",
+    "file": "ch03",
+    "label": "memory_hole",
+    "day": 19,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c3_kornii",
+    "requires": "flag(\"pawned_memory\")"
+   },
+   {
+    "id": "c3_rumors",
+    "file": "ch03",
+    "label": "rumors",
+    "day": 24,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c3_nameless"
+   },
+   {
+    "id": "fr_autumn",
+    "file": "frame",
+    "label": "autumn",
+    "day": 30,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c3_exam"
    }
   ]
  },
@@ -228,6 +298,25 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c4_maze"
+   },
+   {
+    "id": "c4_snow",
+    "file": "ch04",
+    "label": "snow",
+    "day": 31,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c4_night_reading",
+    "file": "ch04",
+    "label": "night_reading",
+    "day": 35,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c4_stranger"
    }
   ]
  },
@@ -263,6 +352,25 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c5_lanterns"
+   },
+   {
+    "id": "c5_prep",
+    "file": "ch05",
+    "label": "prep",
+    "day": 46,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c5_hearth",
+    "file": "ch05",
+    "label": "hearth",
+    "day": 47,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c5_return"
    }
   ]
  },
@@ -298,6 +406,35 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c6_chase"
+   },
+   {
+    "id": "c6_eve",
+    "file": "ch06",
+    "label": "eve",
+    "day": 54,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c6_dawn",
+    "file": "ch06",
+    "label": "dawn",
+    "day": 56,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c6_hordii"
+   },
+   {
+    "id": "fr_winter",
+    "file": "frame",
+    "label": "winter",
+    "day": 60,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c6_dawn"
    }
   ]
  },
@@ -305,6 +442,16 @@
   "id": "ch7",
   "title": "Розділ 7. «Зелені свята»",
   "scenes": [
+   {
+    "id": "c7_martyn",
+    "file": "ch07",
+    "label": "martyn",
+    "day": 66,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c5_return"
+   },
    {
     "id": "c7_green",
     "file": "ch07",
@@ -323,6 +470,25 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c7_green"
+   },
+   {
+    "id": "c7_arrival",
+    "file": "ch07",
+    "label": "arrival",
+    "day": 61,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c7_after",
+    "file": "ch07",
+    "label": "after",
+    "day": 71,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c7_river"
    }
   ]
  },
@@ -358,6 +524,26 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c8_pylypko"
+   },
+   {
+    "id": "c8_confront",
+    "file": "ch08",
+    "label": "confront",
+    "day": 75,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c8_pylypko"
+   },
+   {
+    "id": "c8_aftermath",
+    "file": "ch08",
+    "label": "aftermath",
+    "day": 77,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c8_choice"
    }
   ]
  },
@@ -402,6 +588,36 @@
     "slot": 1,
     "slot_cost": 1,
     "mandatory": true
+   },
+   {
+    "id": "c9_mourning",
+    "file": "ch09",
+    "label": "mourning",
+    "day": 86,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c9_well"
+   },
+   {
+    "id": "c9_search",
+    "file": "ch09",
+    "label": "search",
+    "day": 86,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c9_mourning"
+   },
+   {
+    "id": "fr_spring",
+    "file": "frame",
+    "label": "spring",
+    "day": 90,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c9_exam"
    }
   ]
  },
@@ -437,6 +653,34 @@
     "slot_cost": 1,
     "mandatory": true,
     "after": "c10_trial"
+   },
+   {
+    "id": "c10_heat",
+    "file": "ch10",
+    "label": "heat",
+    "day": 91,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c10_lukia",
+    "file": "ch10",
+    "label": "lukia_offer",
+    "day": 93,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c10_decide",
+    "file": "ch10",
+    "label": "decide",
+    "day": 96,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c10_letter"
    }
   ]
  },
@@ -462,6 +706,24 @@
     "slot_cost": 0,
     "mandatory": true,
     "after": "c11_festival"
+   },
+   {
+    "id": "c11_prep",
+    "file": "ch11",
+    "label": "prep",
+    "day": 108,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c11_eve",
+    "file": "ch11",
+    "label": "eve",
+    "day": 109,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
    }
   ]
  },
@@ -490,6 +752,26 @@
     "after": "f_ascent"
    },
    {
+    "id": "f_lada",
+    "file": "ch12",
+    "label": "lada_past",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "f_beregynia"
+   },
+   {
+    "id": "f_yavir_past",
+    "file": "ch12",
+    "label": "yavir_past",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "f_lada"
+   },
+   {
     "id": "f_yavir",
     "file": "ch12",
     "label": "yavir",
@@ -497,7 +779,7 @@
     "slot": 2,
     "slot_cost": 0,
     "mandatory": true,
-    "after": "f_beregynia"
+    "after": "f_yavir_past"
    },
    {
     "id": "f_choice",
@@ -710,6 +992,263 @@
     "mandatory": false,
     "repeat": true,
     "after": "c3_kornii"
+   },
+   {
+    "id": "house_verba_1",
+    "file": "houses",
+    "label": "verba_1",
+    "day": 12,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"verba\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_verba_2",
+    "file": "houses",
+    "label": "verba_2",
+    "day": 52,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"verba\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_verba_3",
+    "file": "houses",
+    "label": "verba_3",
+    "day": 98,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"verba\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_vovk_1",
+    "file": "houses",
+    "label": "vovk_1",
+    "day": 12,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"vovk\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_vovk_2",
+    "file": "houses",
+    "label": "vovk_2",
+    "day": 52,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"vovk\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_vovk_3",
+    "file": "houses",
+    "label": "vovk_3",
+    "day": 98,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"vovk\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_polyn_1",
+    "file": "houses",
+    "label": "polyn_1",
+    "day": 12,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"polyn\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_polyn_2",
+    "file": "houses",
+    "label": "polyn_2",
+    "day": 52,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"polyn\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_polyn_3",
+    "file": "houses",
+    "label": "polyn_3",
+    "day": 98,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"polyn\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_hrim_1",
+    "file": "houses",
+    "label": "hrim_1",
+    "day": 12,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"hrim\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_hrim_2",
+    "file": "houses",
+    "label": "hrim_2",
+    "day": 52,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"hrim\"",
+    "after": "p_night"
+   },
+   {
+    "id": "house_hrim_3",
+    "file": "houses",
+    "label": "hrim_3",
+    "day": 98,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "house() == \"hrim\"",
+    "after": "p_night"
+   },
+   {
+    "id": "q_pie_1",
+    "file": "quests",
+    "label": "pie_1",
+    "day": 6,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation"
+   },
+   {
+    "id": "q_pie_2",
+    "file": "quests",
+    "label": "pie_2",
+    "day": 7,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_pie_1"
+   },
+   {
+    "id": "q_pie_3",
+    "file": "quests",
+    "label": "pie_3",
+    "day": 8,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_pie_2"
+   },
+   {
+    "id": "q_flute_1",
+    "file": "quests",
+    "label": "flute_1",
+    "day": 36,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "requires": "trust(\"ruta\") >= 2",
+    "after": "c4_rules"
+   },
+   {
+    "id": "q_flute_2",
+    "file": "quests",
+    "label": "flute_2",
+    "day": 37,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_flute_1",
+    "requires": "craft(\"rizbliarstvo\") >= 2 and flag(\"flute_promised\")"
+   },
+   {
+    "id": "q_flute_3",
+    "file": "quests",
+    "label": "flute_3",
+    "day": 38,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_flute_2"
+   },
+   {
+    "id": "q_book_1",
+    "file": "quests",
+    "label": "book_1",
+    "day": 40,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c4_maze",
+    "requires": "not flag(\"mokryna_vanished\")"
+   },
+   {
+    "id": "q_book_2",
+    "file": "quests",
+    "label": "book_2",
+    "day": 41,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_book_1"
+   },
+   {
+    "id": "q_book_3",
+    "file": "quests",
+    "label": "book_3",
+    "day": 42,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_book_2",
+    "requires": "not flag(\"mokryna_vanished\")"
+   },
+   {
+    "id": "q_evidence_1",
+    "file": "quests",
+    "label": "evidence_1",
+    "day": 62,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c5_return",
+    "requires": "trust(\"lukia\") >= 2"
+   },
+   {
+    "id": "q_evidence_2",
+    "file": "quests",
+    "label": "evidence_2",
+    "day": 63,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_evidence_1"
+   },
+   {
+    "id": "q_evidence_3",
+    "file": "quests",
+    "label": "evidence_3",
+    "day": 64,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "q_evidence_2"
    }
   ]
  }

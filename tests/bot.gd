@@ -11,6 +11,9 @@ var max_days: int = 125
 var rng: RandomNumberGenerator = null  # якщо задано — випадкові вибори (фаз-тест)
 var do_social: bool = false
 var do_lessons: bool = false
+var do_events: bool = false
+var rotate_crafts: bool = false
+var events_played: Array = []
 
 
 func _policy(opts: Array) -> int:
@@ -45,13 +48,22 @@ func free_slot() -> void:
 			if Social.hang_out(f):
 				lines_total += Dialogue.drive(Callable(self, "_policy"))
 				return
-	if do_lessons and Calendar.slot == Calendar.Slot.MORNING:
-		var opts := Story.optional_scenes()
-		if not opts.is_empty():
-			var oid: String = opts[0]
+	if do_events:
+		var ev := Story.roll_event()
+		if ev != "" and Story.begin_event(ev):
+			events_played.append(ev)
+			lines_total += Dialogue.drive(Callable(self, "_policy"))
+			return
+	if do_lessons:
+		for oid in Story.optional_scenes():
 			if oid != "lavka_hub" and play_scene(oid):
-				Calendar.advance_slot() if Story.scenes[oid]["slot_cost"] == 0 else null
 				return
+	if rotate_crafts:
+		var keys := Economy.crafts.keys()
+		keys.sort()
+		Economy.work(keys[(Calendar.day + Calendar.slot) % keys.size()])
+		Calendar.advance_slot()
+		return
 	Economy.work("pysankarstvo")
 	Calendar.advance_slot()
 

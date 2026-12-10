@@ -18,6 +18,7 @@ func _run() -> void:
 	_test_dialogue_features()
 	_test_minigames()
 	_test_bot_runs()
+	_test_completionist()
 	_test_fuzz()
 	print("--- перевірок: %d, помилок: %d" % [checks, failures.size()])
 	for f in failures:
@@ -41,6 +42,33 @@ func _test_dialogue_compile() -> void:
 
 
 func _test_story_refs() -> void:
+	for ev in Story.events:
+		var eds := Dialogue.script_for(Story.DIALOGUE_DIR + ev["file"] + ".dlg")
+		ok(eds.has_label(ev["label"]), "подія %s: немає мітки" % ev["id"])
+	for b in Social.beats:
+		var bds := Dialogue.script_for("res://data/dialogues/social_%s.dlg" % b["friend"])
+		ok(bds.has_label(b["label"]), "бейт %s: немає мітки %s" % [b["id"], b["label"]])
+	var dir := DirAccess.open("res://data/dialogues")
+	for file in dir.get_files():
+		if not file.ends_with(".dlg"):
+			continue
+		var ds := Dialogue.script_for("res://data/dialogues/" + file)
+		for ins in ds.program:
+			if ins["t"] == "cmd" and ins["name"] == "call":
+				var parts: PackedStringArray = ins["args"].split(" ", false)
+				if parts.size() == 2:
+					var other := Dialogue.script_for("res://data/dialogues/%s.dlg" % parts[0])
+					ok(other.has_label(parts[1]), "%s: @call %s не існує" % [file, ins["args"]])
+			elif ins["t"] == "cmd" and ins["name"] == "quest" and ins["args"].begins_with("start"):
+				var qid: String = ins["args"].split(" ", false)[1]
+				ok(Story.quests.has(qid), "%s: невідомий квест %s" % [file, qid])
+			elif ins["t"] == "cmd" and ins["name"] == "minigame":
+				var mname: String = ins["args"].split(" ", false)[0]
+				ok(mname in ["sign", "rhythm", "thread_maze", "lanterns", "bells"], "%s: невідома мініігра %s" % [file, mname])
+				if mname == "rhythm":
+					for tok in ins["args"].split(" ", false):
+						if tok.begins_with("chart="):
+							ok(RhythmGame.from_chart(tok.substr(6)) != null, "%s: немає чарту %s" % [file, tok])
 	for id in Story.scene_order:
 		var s: Dictionary = Story.scenes[id]
 		var path: String = Story.DIALOGUE_DIR + s["file"] + ".dlg"
@@ -299,3 +327,24 @@ func _test_fuzz() -> void:
 		counts[ending] = int(counts.get(ending, 0)) + 1
 		ok(ending in ["true_name", "silence", "return"], "фаз %d: кінцівка '%s' (сцен %d, день %d)" % [seed_value, ending, bot.scenes_played.size(), Calendar.day])
 	print("[fuzz] розподіл кінцівок: ", counts)
+
+
+func _test_completionist() -> void:
+	var bot := PlaythroughBot.new()
+	bot.do_social = true
+	bot.do_lessons = true
+	bot.do_events = true
+	bot.rotate_crafts = true
+	var ending := bot.run(["Показати лист Берегині", "Я не віддам склади", "Я викуплю твій голос", "Так, пограємо", "Допомогти", "Зробити", "Я зроблю нову", "Верба", "Піду", "Відшукати", "Прийняти"])
+	var done_q := 0
+	for q in Story.quests:
+		if Story.quest_state(q) == "done":
+			done_q += 1
+	var socials := 0
+	for b in Social.beats:
+		if Social.is_done(b["id"]):
+			socials += 1
+	print("[completionist] кінцівка=%s сцен=%d подій=%d реплік=%d соц.бейтів=%d/25 квестів завершено=%d/%d довіра=%s" % [ending, bot.scenes_played.size(), bot.events_played.size(), bot.lines_total, socials, done_q, Story.quests.size(), str(GameState.trust)])
+	ok(ending == "true_name", "комплітіоніст отримує справжню кінцівку: " + ending)
+	ok(bot.scenes_played.size() > 70, "комплітіоніст зіграв багато сцен: %d" % bot.scenes_played.size())
+	ok(socials >= 15, "бейти стосунків проходяться: %d" % socials)
