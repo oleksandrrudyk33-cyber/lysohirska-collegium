@@ -1,0 +1,190 @@
+extends VBoxContainer
+## Controls send input into the engine's MiniGame instances; no scoring here.
+signal completed(success: bool, score: float)
+const SIGN_UI = preload("res://scripts/sign_drawing.gd")
+var game: MiniGame
+var kind := ""
+var board: GridContainer
+var feedback: Label
+var sequence_label: Label
+var elapsed := 0.0
+var running := false
+var sent := false
+var lane_labels: Array[Label] = []
+
+func setup(name: String, params: Dictionary) -> void:
+	kind = name
+	feedback = _label("")
+	if name == "sign":
+		var sign_ui := SIGN_UI.new()
+		add_child(sign_ui)
+		sign_ui.completed.connect(_complete)
+		sign_ui.setup(str(params.get("shape", "kolo")))
+	else:
+		game = Minigames.create(name, params)
+		if game == null:
+			feedback.text = "Мінігра недоступна."
+		else:
+			match kind:
+				"thread_maze":
+					feedback.text = "Дійди до виходу, уникаючи дзвоників."
+					board = GridContainer.new()
+					add_child(board)
+					_maze()
+				"lanterns":
+					feedback.text = "Запам'ятай послідовність ліхтарів."
+					var puzzle := game as LanternPuzzle
+					var order := PackedStringArray()
+					for i in puzzle.sequence:
+						order.append(str(int(i) + 1))
+					sequence_label = _label(" → ".join(order))
+					_button(self, "Почати", _lantern_start)
+				"bells":
+					feedback.text = "Послухай ритм дзвонів. Обери той, що відрізняється."
+					var bells := game as BellListener
+					board = GridContainer.new()
+					board.columns = 2
+					add_child(board)
+					for i in bells.rhythms.size():
+						_button(board, "Слухати %d" % (i + 1), _listen.bind(i))
+						_button(board, "Обрати %d" % (i + 1), _pick.bind(i))
+				"rhythm":
+					feedback.text = "Натискай доріжку, коли нота досягне позначки. Клавіші 1/2/3 або кнопки."
+					_button(self, "Почати ритм", _rhythm_start)
+	_button(self, "Припинити спробу", func(): _complete(false, 0.0))
+
+func _label(value: String) -> Label:
+	var l := Label.new()
+	l.text = value
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(l)
+	return l
+
+func _button(parent: Node, value: String, callback: Callable, disabled := false) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.custom_minimum_size = Vector2(76, 44)
+	b.pressed.connect(callback)
+	b.disabled = disabled
+	parent.add_child(b)
+	return b
+
+func _clear(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
+
+func _maze() -> void:
+	var maze := game as ThreadMaze
+	_clear(board)
+	board.columns = maze.cols
+	feedback.text = "Дзвінки: %d/%d · Обери сусідню клітинку." % [maze.alarms, maze.max_alarms]
+	for y in maze.rows:
+		for x in maze.cols:
+			var p := Vector2i(x, y)
+			var value := "Я" if p == maze.pos else ("ВИХІД" if p == maze.goal else ("!" if maze.bells.has(p) else "·"))
+			_button(board, value, _move.bind(p), not maze.neighbors(maze.pos).has(p))
+
+func _move(p: Vector2i) -> void:
+	var maze := game as ThreadMaze
+	maze.move_to(p)
+	if not _check():
+		_maze()
+
+func _lantern_start() -> void:
+	if board != null:
+		return
+	sequence_label.hide()
+	board = GridContainer.new()
+	board.columns = 4
+	add_child(board)
+	var puzzle := game as LanternPuzzle
+	for i in puzzle.sequence.size():
+		_button(board, "Ліхтар %d" % (i + 1), _light.bind(i))
+	feedback.text = "Запали ліхтарі в почутому порядку."
+
+func _light(i: int) -> void:
+	var puzzle := game as LanternPuzzle
+	puzzle.light(i)
+	feedback.text = "Послідовність: %d/%d · помилки: %d" % [puzzle.progress, puzzle.sequence.size(), puzzle.mistakes]
+	_check()
+
+func _listen(i: int) -> void:
+	var bells := game as BellListener
+	var pattern: String = bells.listen(i)
+	feedback.text = "Дзвін %d: %s" % [i + 1, pattern.replace("x", "● ").replace(".", "○ ")]
+
+func _pick(i: int) -> void:
+	var bells := game as BellListener
+	bells.pick(i)
+	feedback.text = "Помилки: %d/%d" % [bells.mistakes, bells.max_mistakes]
+	_check()
+
+func _rhythm_start() -> void:
+	if running or sent:
+		return
+	if not lane_labels.is_empty():
+		return
+	var rhythm := game as RhythmGame
+	var row := HBoxContainer.new()
+	add_child(row)
+	for i in rhythm.lanes:
+		var lane := VBoxContainer.new()
+		lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lane)
+		var label := Label.new()
+		label.custom_minimum_size = Vector2(80, 112)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		lane.add_child(label)
+		lane_labels.append(label)
+		_button(lane, "Удар %d" % (i + 1), _hit.bind(i))
+	elapsed = 0.0
+	running = true
+
+func _process(delta: float) -> void:
+	if not running or sent:
+		return
+	var rhythm := game as RhythmGame
+	elapsed += delta
+	rhythm.update(elapsed)
+	if _check():
+		return
+	for i in lane_labels.size():
+		var distance := INF
+		for note in rhythm.notes:
+			if note["state"] == "wait" and int(note["lane"]) == i:
+				distance = minf(distance, float(note["t"]) - elapsed)
+		var value := "—"
+		if distance <= RhythmGame.WINDOW_GOOD and distance >= -RhythmGame.WINDOW_GOOD:
+			value = "● ЗАРАЗ"
+		elif distance < 2.0:
+			value = "%0.1f с\n↓" % distance
+		lane_labels[i].text = value
+	feedback.text = "Ритм · серія %d · точність %d%%" % [rhythm.combo, int(rhythm.accuracy() * 100)]
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if running and event is InputEventKey and event.pressed and not event.echo:
+		var lane: int = event.keycode - KEY_1
+		if lane >= 0 and lane < lane_labels.size():
+			_hit(lane)
+			get_viewport().set_input_as_handled()
+
+func _hit(lane: int) -> void:
+	if running and not sent:
+		var rhythm := game as RhythmGame
+		rhythm.hit(elapsed, lane)
+		_check()
+
+func _check() -> bool:
+	if game != null and game.finished:
+		_complete(game.success, game.score)
+		return true
+	return false
+
+func _complete(ok: bool, score: float) -> void:
+	if sent:
+		return
+	sent = true
+	running = false
+	completed.emit(ok, score)
