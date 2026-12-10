@@ -1,60 +1,90 @@
 extends Control
-## Урок знаків: малюй мишкою знак «коло», щоб скласти закляття `Зв'яжи`.
-
-const SPELL_PATH := "res://data/spells/zviazhy_vohon.tres"
-
-var spell: Spell
+## Reusable drawing surface for sign minigames. Recognizer owns classification.
+signal completed(success: bool, score: float)
 var points := PackedVector2Array()
 var drawing := false
+var expected := "kolo"
+var display_name := "коло"
 var result: Label
-
+var submit: Button
+var standalone := false
+var confidence := 0.0
+var matched := false
 
 func _ready() -> void:
-	spell = load(SPELL_PATH)
-	var title := Label.new()
-	title.position = Vector2(16, 12)
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.text = "Закляття: %s\nНамалюй знак «%s» (затисни ліву кнопку миші)" % [spell.title(), spell.sign]
-	add_child(title)
+	custom_minimum_size = Vector2(0, 240)
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	result = Label.new()
-	result.position = Vector2(16, 90)
+	result.position = Vector2(12, 6)
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result.text = "Намалюй знак: " + display_name
 	add_child(result)
-	var back := Button.new()
-	back.text = "Назад на двір"
-	back.position = Vector2(16, 590)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/hub.tscn"))
-	add_child(back)
+	submit = Button.new()
+	submit.text = "Підтвердити знак"
+	submit.position = Vector2(12, 196)
+	submit.custom_minimum_size.y = 40
+	submit.disabled = true
+	submit.pressed.connect(_submit)
+	add_child(submit)
+	if get_parent() == get_tree().root:
+		standalone = true
+		var back := Button.new()
+		back.text = "Назад"
+		back.position = Vector2(220, 196)
+		back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/hub.tscn"))
+		add_child(back)
 
+func setup(shape: String) -> void:
+	expected = shape
+	display_name = str(Magic.sign_names.get(shape, shape))
+	result.text = "Намалюй знак: " + display_name
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			drawing = true
-			points = PackedVector2Array([event.position])
-		elif drawing:
-			drawing = false
-			_finish()
-		queue_redraw()
+		if event.pressed and event.position.y >= 32 and event.position.y < 190:
+			_begin(event.position)
+		elif not event.pressed and drawing:
+			_end()
 	elif event is InputEventMouseMotion and drawing:
-		points.append(event.position)
-		queue_redraw()
+		_append(event.position)
+	elif event is InputEventScreenTouch:
+		if event.pressed and event.position.y >= 32 and event.position.y < 190:
+			_begin(event.position)
+		elif not event.pressed and drawing:
+			_end()
+	elif event is InputEventScreenDrag and drawing:
+		_append(event.position)
 
+func _begin(p: Vector2) -> void:
+	drawing = true
+	points = PackedVector2Array([p])
+	submit.disabled = true
+	queue_redraw()
+
+func _append(p: Vector2) -> void:
+	if points.size() < 2048 and points[-1].distance_to(p) > 1.0:
+		points.append(p)
+	queue_redraw()
+
+func _end() -> void:
+	drawing = false
+	var recognized: Dictionary = SignRecognizer.recognize(points)
+	confidence = float(recognized["score"])
+	matched = str(recognized["name"]) == display_name
+	result.text = "%s · %d%%. Можеш перемалювати або підтвердити." % [str(recognized["name"]) if recognized["name"] != "" else "Не розпізнано", int(confidence * 100)]
+	submit.disabled = false
+	queue_redraw()
+
+func _submit() -> void:
+	if standalone:
+		if matched:
+			var cast: Dictionary = Magic.cast("zviazhy", expected, "vohon")
+			result.text = str(cast.get("text", "")) if cast.get("ok", false) else "Закляття недоступне: " + str(cast.get("reason", ""))
+	else:
+		completed.emit(matched, confidence)
 
 func _draw() -> void:
+	draw_rect(Rect2(0, 32, size.x, 158), Color("#222e38"))
+	draw_rect(Rect2(0, 32, size.x, 158), Color("#7c6b50"), false, 1.0)
 	if points.size() > 1:
-		draw_polyline(points, Color(0.9, 0.8, 0.4), 4.0, true)
-
-
-func _finish() -> void:
-	var recognized := SignRecognizer.recognize(points)
-	var sign_name: String = recognized["name"]
-	var percent := int(float(recognized["score"]) * 100.0)
-	if sign_name == "":
-		result.text = "Знак не розпізнано (%d%%). Спробуй ще раз." % percent
-	elif sign_name != spell.sign:
-		result.text = "Це знак «%s», а потрібен «%s»." % [sign_name, spell.sign]
-	elif GameState.spend_memory(spell.memory_cost):
-		result.text = "Спрацювало! %s\nПам'ять: %d (−%d)" % [spell.description, GameState.memory, spell.memory_cost]
-	else:
-		result.text = "Пам'яті замало, щоб вимовити Слово."
+		draw_polyline(points, Color("#e2bc78"), 4.0, true)
