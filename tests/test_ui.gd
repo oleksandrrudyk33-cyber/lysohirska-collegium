@@ -73,9 +73,15 @@ func _run() -> void:
 		_check(workshop.get_child_count() > 2, "Craft UI not built: " + str(id))
 		workshop.queue_free()
 		await get_tree().process_frame
+	for player in [hub.music_player, hub.sfx_player, hub.ui_player]:
+		player.stop()
+		player.stream = null
+	# Give the audio mixer time to release its last playback before engine shutdown.
+	await get_tree().create_timer(0.6).timeout
 	hub.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
 	print("UI integration smoke: %d errors" % errors)
 	get_tree().quit(errors)
 
