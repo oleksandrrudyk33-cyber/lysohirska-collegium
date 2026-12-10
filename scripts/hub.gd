@@ -1,11 +1,11 @@
 extends Control
 ## Presentation only. Gameplay mutations go through the autoload API.
-const MINI_UI = preload("res://scripts/minigame_ui.gd")
 const FRIEND_NAMES = {"ruta":"Рута", "hordii":"Гордій", "lukia":"Лукія", "pylypko":"Пилипко", "mokryna":"Мокрина"}
 const GOLD := Color("#e2bc78")
 const PAPER := Color("#f2e5c9")
 const SCENE_NAMES := {"p_frame":"Розповідь кобзаря", "p_well":"Колодязь", "p_gate":"Ворота Колегії", "p_sorting":"Ритуал розподілу", "p_word":"Перше Слово", "p_night":"Перша ніч"}
 const ENDINGS := {"true_name":"Справжнє ім'я", "silence":"Мовчання", "return":"Повернення"}
+var dialogue: Variant
 var page: VBoxContainer
 var status: Label
 var memory_bar: ProgressBar
@@ -32,6 +32,7 @@ var current_bg := ""
 var current_music := ""
 
 func _ready() -> void:
+	dialogue = get_node("/root/Dialogue")
 	theme = _make_theme()
 	backdrop = ColorRect.new()
 	backdrop.color = Color("#161d26")
@@ -120,14 +121,14 @@ func _ready() -> void:
 	sfx_player = AudioStreamPlayer.new()
 	add_child(music_player)
 	add_child(sfx_player)
-	Dialogue.scene_started.connect(_scene_started)
-	Dialogue.scene_finished.connect(_scene_finished)
-	Dialogue.line_shown.connect(_line)
-	Dialogue.choices_shown.connect(_choices)
-	Dialogue.name_requested.connect(_name_request)
-	Dialogue.minigame_requested.connect(_minigame)
-	Dialogue.cue.connect(_cue)
-	Dialogue.journal_added.connect(func(_text): _refresh_status())
+	dialogue.scene_started.connect(_scene_started)
+	dialogue.scene_finished.connect(_scene_finished)
+	dialogue.line_shown.connect(_line)
+	dialogue.choices_shown.connect(_choices)
+	dialogue.name_requested.connect(_name_request)
+	dialogue.minigame_requested.connect(_minigame)
+	dialogue.cue.connect(_cue)
+	dialogue.journal_added.connect(func(_text): _refresh_status())
 	Story.game_finished.connect(_finished)
 	Calendar.blocked.connect(func(_id): _notify("Спочатку пройди обов'язкову сюжетну сцену."))
 	Calendar.slot_changed.connect(_changed)
@@ -201,7 +202,7 @@ func _refresh_status() -> void:
 
 func _changed() -> void:
 	_refresh_status()
-	if started and not Dialogue.is_active() and ending.is_empty():
+	if started and not dialogue.is_active() and ending.is_empty():
 		_render.call_deferred()
 
 func _title_screen() -> void:
@@ -246,7 +247,7 @@ func _select(value: String) -> void:
 	_render()
 
 func _render() -> void:
-	if not started or Dialogue.is_active():
+	if not started or dialogue.is_active():
 		return
 	if ending != "":
 		_show_ending()
@@ -437,7 +438,7 @@ func _craft_preview(id: String) -> void:
 	_label(page, craft.minigame, 22)
 	_label(page, "Наставник: " + craft.mentor + " · Виріб: " + craft.product)
 	if id == "pysankarstvo":
-		var sign_ui := MINI_UI.new()
+		var sign_ui = load("res://scripts/minigame_ui.gd").new()
 		page.add_child(sign_ui)
 		sign_ui.completed.connect(func(ok: bool, _score: float):
 			if ok:
@@ -467,7 +468,7 @@ func _practice_sign() -> void:
 	speaker.text = "Тренування знаків"
 	dialogue_text.text = "Намалюй коло. Це тренування, воно не витрачає пам'ять."
 	_clear(actions)
-	var mini := MINI_UI.new()
+	var mini = load("res://scripts/minigame_ui.gd").new()
 	actions.add_child(mini)
 	mini.completed.connect(func(_ok: bool, score: float):
 		_notify("Розпізнавання: %d%%" % int(score * 100))
@@ -516,12 +517,12 @@ func _line(line: Dictionary) -> void:
 		dialogue_text.text = "(" + note + ")\n" + dialogue_text.text
 	if line.get("gap", false):
 		speaker.text += " · уривки пам'яті"
-	_button(actions, "Далі →", Dialogue.advance)
+	_button(actions, "Далі →", dialogue.advance)
 
 func _choices(options: Array) -> void:
 	_clear(actions)
 	for option in options:
-		_button(actions, str(option["text"]), Dialogue.choose.bind(int(option["index"])))
+		_button(actions, str(option["text"]), dialogue.choose.bind(int(option["index"])))
 
 func _name_request() -> void:
 	_clear(actions)
@@ -536,15 +537,15 @@ func _name_request() -> void:
 
 func _submit_name(value: String) -> void:
 	if not value.strip_edges().is_empty():
-		Dialogue.submit_name(value.strip_edges())
+		dialogue.submit_name(value.strip_edges())
 
 func _minigame(name: String, params: Dictionary) -> void:
 	_clear(actions)
 	if hint_text != "":
 		_label(actions, hint_text, 16)
-	var mini := MINI_UI.new()
+	var mini = load("res://scripts/minigame_ui.gd").new()
 	actions.add_child(mini)
-	mini.completed.connect(Dialogue.submit_minigame)
+	mini.completed.connect(dialogue.submit_minigame)
 	mini.setup(name, params)
 
 func _cue(name: String, args: String) -> void:
@@ -590,7 +591,7 @@ func _play(player: AudioStreamPlayer, folder: String, id: String) -> void:
 
 func _finished(id: String) -> void:
 	ending = id
-	if not Dialogue.is_active():
+	if not dialogue.is_active():
 		_show_ending()
 
 func _show_ending() -> void:
@@ -610,9 +611,9 @@ func _show_ending() -> void:
 
 func _epilogue() -> void:
 	var path := "res://data/dialogues/epilogue.dlg"
-	var preview: DialogueScript = Dialogue.script_for(path)
+	var preview = dialogue.script_for(path)
 	if preview.errors.is_empty() and preview.has_label("tavern"):
-		Dialogue.start(path, "tavern", "epilogue")
+		dialogue.start(path, "tavern", "epilogue")
 	else:
 		_notify("Епілог недоступний.")
 

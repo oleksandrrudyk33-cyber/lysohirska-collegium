@@ -11,6 +11,7 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var dialogue = get_node("/root/Dialogue")
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await get_tree().process_frame
@@ -26,23 +27,23 @@ func _run() -> void:
 			break
 		hub._begin(mandatory)
 		var guard := 0
-		while Dialogue.is_active() and guard < 100:
+		while dialogue.is_active() and guard < 100:
 			guard += 1
 			_check(hub.dialog_view.visible, "Dialogue UI is hidden")
-			match Dialogue.waiting:
-				Dialogue.Wait.ADVANCE:
+			match dialogue.waiting:
+				dialogue.Wait.ADVANCE:
 					_check(not hub.dialogue_text.text.is_empty(), "Line not rendered")
-					Dialogue.advance()
-				Dialogue.Wait.CHOICE:
+					dialogue.advance()
+				dialogue.Wait.CHOICE:
 					_check(hub.actions.get_child_count() > 0, "Choice not rendered")
-					Dialogue.choose(0)
-				Dialogue.Wait.NAME:
+					dialogue.choose(0)
+				dialogue.Wait.NAME:
 					hub._submit_name("Олександр")
 				_:
 					_check(false, "Unexpected prologue wait")
 					break
 			await get_tree().process_frame
-		_check(guard < 100 and not Dialogue.is_active(), "Prologue did not finish")
+		_check(guard < 100 and not dialogue.is_active(), "Prologue did not finish")
 		await get_tree().process_frame
 	_check(GameState.hero_name == "Олександр", "Name was not stored")
 	_check(GameState.house != "", "House was not assigned")
