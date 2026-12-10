@@ -2,6 +2,7 @@
 # Три кінцівки: true_name (Ім'я вітру), silence (Тиша), return (Повернення).
 
 === ascent
+@quest finish lavka
 @quest finish kupala
 @cue bg barrow_path
 @cue music final_theme
