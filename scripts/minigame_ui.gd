@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## Controls send input into the engine's MiniGame instances; no scoring here.
 signal completed(success: bool, score: float)
+const SIGN_UI = preload("res://scripts/sign_drawing.gd")
 var game: MiniGame
 var kind := ""
 var board: GridContainer
@@ -15,7 +16,7 @@ func setup(name: String, params: Dictionary) -> void:
 	kind = name
 	feedback = _label("")
 	if name == "sign":
-		var sign_ui = load("res://scripts/sign_drawing.gd").new()
+		var sign_ui := SIGN_UI.new()
 		add_child(sign_ui)
 		sign_ui.completed.connect(_complete)
 		sign_ui.setup(str(params.get("shape", "kolo")))
