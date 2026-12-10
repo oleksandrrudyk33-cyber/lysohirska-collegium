@@ -1,0 +1,1136 @@
+{
+  "backgrounds": {
+    "hall_masters": {
+      "sheet": "locations_0",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Велика зала"
+    },
+    "classroom": {
+      "sheet": "locations_0",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Класна кімната"
+    },
+    "yard_dusk": {
+      "sheet": "locations_0",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#efc4a6",
+      "label": "Двір Колегії · вечір"
+    },
+    "corridor_green": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Коридори Колегії"
+    },
+    "dorm": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Гуртожиток"
+    },
+    "yard": {
+      "sheet": "locations_0",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Двір Колегії"
+    },
+    "ritual_hall_festive": {
+      "sheet": "locations_3",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe4a9",
+      "label": "Зала ритуалів · свято"
+    },
+    "hall_empty": {
+      "sheet": "locations_0",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Велика зала"
+    },
+    "hall_preparation": {
+      "sheet": "locations_3",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe4a9",
+      "label": "Велика зала · свято"
+    },
+    "corridor_morning": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Коридори Колегії · ранок"
+    },
+    "lavka": {
+      "sheet": "locations_0",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Лавка Корнія"
+    },
+    "corridor_lavka": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Коридори Колегії"
+    },
+    "lavka_back": {
+      "sheet": "locations_0",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Лавка Корнія"
+    },
+    "corridor": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Коридори Колегії"
+    },
+    "library": {
+      "sheet": "locations_0",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Бібліотека"
+    },
+    "library_forbidden": {
+      "sheet": "locations_3",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Заборонена бібліотека"
+    },
+    "library_table": {
+      "sheet": "locations_4",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Архів бібліотеки"
+    },
+    "zaplava_snow": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Заплава · зима"
+    },
+    "library_night": {
+      "sheet": "locations_0",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Бібліотека · ніч"
+    },
+    "village_snow": {
+      "sheet": "locations_1",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Село під Лисою Горою · зима"
+    },
+    "village_hill": {
+      "sheet": "locations_4",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Село під Лисою Горою"
+    },
+    "village_road": {
+      "sheet": "locations_1",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Село під Лисою Горою"
+    },
+    "dorm_night": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Гуртожиток · ніч"
+    },
+    "martyn_hut": {
+      "sheet": "locations_2",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Хата Мартина"
+    },
+    "dzvinytsia_evening": {
+      "sheet": "locations_1",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#efc4a6",
+      "label": "Дзвіниця · дім Грому · вечір"
+    },
+    "dzvinytsia_night": {
+      "sheet": "locations_1",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Дзвіниця · дім Грому · ніч"
+    },
+    "dzvinytsia_roof": {
+      "sheet": "locations_1",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Дзвіниця · дім Грому"
+    },
+    "dorm_vovk_eve": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#efc4a6",
+      "label": "Лігво · дім Вовка · вечір"
+    },
+    "yard_dawn": {
+      "sheet": "locations_0",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Двір Колегії · ранок"
+    },
+    "zaplava_festive": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe4a9",
+      "label": "Заплава · свято"
+    },
+    "underground_river": {
+      "sheet": "locations_1",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Підземна річка"
+    },
+    "village_spring": {
+      "sheet": "locations_1",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#e3f4da",
+      "label": "Село під Лисою Горою · весна"
+    },
+    "yard_spring_morning": {
+      "sheet": "locations_3",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Двір Колегії · ранок"
+    },
+    "zaplava_morning": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Заплава · ранок"
+    },
+    "corridor_polyn": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Коридори Колегії"
+    },
+    "kitchen_oven": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Кухня"
+    },
+    "hall_assembly": {
+      "sheet": "locations_0",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Велика зала"
+    },
+    "library_fire": {
+      "sheet": "locations_3",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffd1ac",
+      "label": "Пожежа в бібліотеці · небезпека"
+    },
+    "library_ruins": {
+      "sheet": "locations_3",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#c4c8d4",
+      "label": "Руїни бібліотеки · після лиха"
+    },
+    "well_ghost": {
+      "sheet": "locations_3",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#c6dcff",
+      "label": "Колодязь · видіння"
+    },
+    "hall_assembly_sad": {
+      "sheet": "locations_0",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#c4c8d4",
+      "label": "Велика зала · після лиха"
+    },
+    "library_ruins_search": {
+      "sheet": "locations_3",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#c4c8d4",
+      "label": "Руїни бібліотеки · після лиха"
+    },
+    "dzvinytsia_summer": {
+      "sheet": "locations_1",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffefd0",
+      "label": "Дзвіниця · дім Грому · літо"
+    },
+    "dzvinytsia_bells": {
+      "sheet": "locations_1",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Дзвіниця · дім Грому"
+    },
+    "dorm_dawn": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Гуртожиток · ранок"
+    },
+    "yard_summer_morning": {
+      "sheet": "locations_3",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Двір Колегії · ранок"
+    },
+    "polyn_study_night": {
+      "sheet": "locations_2",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Кабінет · дім Полину · ніч"
+    },
+    "bonfire": {
+      "sheet": "locations_1",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffd1ac",
+      "label": "Купальське багаття · небезпека"
+    },
+    "barrow_night": {
+      "sheet": "locations_1",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Курган · ніч"
+    },
+    "yard_festive_prep": {
+      "sheet": "locations_0",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe4a9",
+      "label": "Двір Колегії · свято"
+    },
+    "barrow_path": {
+      "sheet": "locations_1",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Курган"
+    },
+    "barrow_top": {
+      "sheet": "locations_1",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Курган"
+    },
+    "barrow_vision": {
+      "sheet": "locations_4",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#c6dcff",
+      "label": "Курган · видіння"
+    },
+    "workshop_wax": {
+      "sheet": "locations_2",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Писанкарська майстерня"
+    },
+    "workshop_herbs": {
+      "sheet": "locations_2",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Зіллєварня"
+    },
+    "workshop_loom": {
+      "sheet": "locations_2",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Ткацька майстерня"
+    },
+    "workshop_clay": {
+      "sheet": "locations_2",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Гончарня"
+    },
+    "forge": {
+      "sheet": "locations_2",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Кузня"
+    },
+    "village_workshop": {
+      "sheet": "locations_2",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Сільська майстерня"
+    },
+    "kitchen": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Кухня"
+    },
+    "tavern_rain": {
+      "sheet": "locations_0",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#b7c6e6",
+      "label": "Корчма «Три вітри» · дощ"
+    },
+    "corridor_dark": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Коридори Колегії · ніч"
+    },
+    "yard_rain": {
+      "sheet": "locations_4",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#b7c6e6",
+      "label": "Двір Колегії · дощ"
+    },
+    "yard_snow": {
+      "sheet": "locations_3",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Двір Колегії · зима"
+    },
+    "dorm_cold": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Гуртожиток · зима"
+    },
+    "forest_snow": {
+      "sheet": "locations_1",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Ліс · зима"
+    },
+    "corridor_winter": {
+      "sheet": "locations_0",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Коридори Колегії · зима"
+    },
+    "well": {
+      "sheet": "locations_0",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Колодязь"
+    },
+    "zaplava_flood": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Заплава"
+    },
+    "yard_spring": {
+      "sheet": "locations_3",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#e3f4da",
+      "label": "Двір Колегії · весна"
+    },
+    "dorm_vovk": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Лігво · дім Вовка"
+    },
+    "yard_summer": {
+      "sheet": "locations_3",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffefd0",
+      "label": "Двір Колегії · літо"
+    },
+    "dzvinytsia_storm": {
+      "sheet": "locations_1",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#b7c6e6",
+      "label": "Дзвіниця · дім Грому · дощ"
+    },
+    "garden_night": {
+      "sheet": "locations_4",
+      "index": 3,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Нічний сад · ніч"
+    },
+    "zaplava_summer": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffefd0",
+      "label": "Заплава · літо"
+    },
+    "tavern_snow": {
+      "sheet": "locations_0",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Корчма «Три вітри» · зима"
+    },
+    "tavern_spring": {
+      "sheet": "locations_0",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#e3f4da",
+      "label": "Корчма «Три вітри» · весна"
+    },
+    "zaplava_dawn": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Заплава · ранок"
+    },
+    "zaplava_spring": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#e3f4da",
+      "label": "Заплава · весна"
+    },
+    "zaplava_summer_night": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Заплава · ніч"
+    },
+    "forest_night": {
+      "sheet": "locations_4",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Ліс · ніч"
+    },
+    "yard_spar": {
+      "sheet": "locations_0",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Двір Колегії"
+    },
+    "dzvinytsia_roof_night": {
+      "sheet": "locations_1",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Дзвіниця · дім Грому · ніч"
+    },
+    "polyn_hearth": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Піч · дім Полину"
+    },
+    "workshop_herbs_winter": {
+      "sheet": "locations_2",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#d2e5ff",
+      "label": "Зіллєварня · зима"
+    },
+    "polyn_hearth_summer": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffefd0",
+      "label": "Піч · дім Полину · літо"
+    },
+    "dzvinytsia": {
+      "sheet": "locations_1",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Дзвіниця · дім Грому"
+    },
+    "dzvinytsia_study": {
+      "sheet": "locations_2",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Дзвіниця · дім Грому"
+    },
+    "classroom_dim": {
+      "sheet": "locations_0",
+      "index": 2,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Класна кімната · ніч"
+    },
+    "forge_yard": {
+      "sheet": "locations_2",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Кузня"
+    },
+    "zaplava": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Заплава"
+    },
+    "yard_night": {
+      "sheet": "locations_0",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Двір Колегії · ніч"
+    },
+    "gate_roots": {
+      "sheet": "locations_3",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Ворота під корінням"
+    },
+    "ritual_hall": {
+      "sheet": "locations_0",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Зала ритуалів"
+    },
+    "kitchen_panic": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffd1ac",
+      "label": "Кухня · небезпека"
+    },
+    "zaplava_evening": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#efc4a6",
+      "label": "Заплава · вечір"
+    },
+    "workshop_carving": {
+      "sheet": "locations_2",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Різьбярня"
+    },
+    "library_deep": {
+      "sheet": "locations_3",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Заборонена бібліотека"
+    },
+    "library_ledgers": {
+      "sheet": "locations_4",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Архів бібліотеки"
+    },
+    "dorm_door": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Гуртожиток"
+    },
+    "forge_dawn": {
+      "sheet": "locations_2",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Кузня · ранок"
+    },
+    "polyn_study": {
+      "sheet": "locations_2",
+      "index": 7,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Кабінет · дім Полину"
+    },
+    "yard_night_fire": {
+      "sheet": "locations_4",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Двір Колегії · ніч"
+    },
+    "library_quiet": {
+      "sheet": "locations_0",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Бібліотека"
+    },
+    "library_shelves": {
+      "sheet": "locations_0",
+      "index": 5,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Бібліотека"
+    },
+    "library_thread": {
+      "sheet": "locations_4",
+      "index": 1,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Нитки пам’яті"
+    },
+    "library_ledger": {
+      "sheet": "locations_4",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Архів бібліотеки"
+    },
+    "kitchen_night": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#a8bbeb",
+      "label": "Кухня · ніч"
+    },
+    "kitchen_secret": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Кухня"
+    },
+    "kitchen_dawn": {
+      "sheet": "locations_2",
+      "index": 6,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Кухня · ранок"
+    },
+    "dorm_verba": {
+      "sheet": "locations_0",
+      "index": 4,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Заплава · дім Верби"
+    },
+    "river_dawn": {
+      "sheet": "locations_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffe8c5",
+      "label": "Заплава · ранок"
+    },
+    "title": {
+      "sheet": "locations_4",
+      "index": 8,
+      "columns": 3,
+      "rows": 3,
+      "tint": "#ffffff",
+      "label": "Лисогірська Колегія"
+    }
+  },
+  "portraits": {
+    "ohrim": {
+      "sheet": "portraits_0",
+      "index": 0,
+      "columns": 4,
+      "rows": 4
+    },
+    "hero": {
+      "sheet": "portraits_0",
+      "index": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "beregynia": {
+      "sheet": "portraits_0",
+      "index": 2,
+      "columns": 4,
+      "rows": 4
+    },
+    "lada": {
+      "sheet": "portraits_0",
+      "index": 3,
+      "columns": 4,
+      "rows": 4
+    },
+    "pylypko": {
+      "sheet": "portraits_0",
+      "index": 4,
+      "columns": 4,
+      "rows": 4
+    },
+    "ruta": {
+      "sheet": "portraits_0",
+      "index": 5,
+      "columns": 4,
+      "rows": 4
+    },
+    "hordii": {
+      "sheet": "portraits_0",
+      "index": 6,
+      "columns": 4,
+      "rows": 4
+    },
+    "lukia": {
+      "sheet": "portraits_0",
+      "index": 7,
+      "columns": 4,
+      "rows": 4
+    },
+    "luka": {
+      "sheet": "portraits_0",
+      "index": 8,
+      "columns": 4,
+      "rows": 4
+    },
+    "mokryna": {
+      "sheet": "portraits_0",
+      "index": 9,
+      "columns": 4,
+      "rows": 4
+    },
+    "kornii": {
+      "sheet": "portraits_0",
+      "index": 10,
+      "columns": 4,
+      "rows": 4
+    },
+    "martyn": {
+      "sheet": "portraits_0",
+      "index": 11,
+      "columns": 4,
+      "rows": 4
+    },
+    "yavir": {
+      "sheet": "portraits_0",
+      "index": 12,
+      "columns": 4,
+      "rows": 4
+    },
+    "nameless": {
+      "sheet": "portraits_0",
+      "index": 13,
+      "columns": 4,
+      "rows": 4
+    },
+    "voice_water": {
+      "sheet": "portraits_0",
+      "index": 14,
+      "columns": 4,
+      "rows": 4
+    },
+    "voice_ash": {
+      "sheet": "portraits_0",
+      "index": 15,
+      "columns": 4,
+      "rows": 4
+    },
+    "voice_silence": {
+      "sheet": "portraits_1",
+      "index": 0,
+      "columns": 3,
+      "rows": 3
+    },
+    "voice_unknown": {
+      "sheet": "portraits_1",
+      "index": 1,
+      "columns": 3,
+      "rows": 3
+    },
+    "old_willow": {
+      "sheet": "portraits_1",
+      "index": 2,
+      "columns": 3,
+      "rows": 3
+    },
+    "listener": {
+      "sheet": "portraits_1",
+      "index": 3,
+      "columns": 3,
+      "rows": 3
+    },
+    "senior": {
+      "sheet": "portraits_1",
+      "index": 4,
+      "columns": 3,
+      "rows": 3
+    },
+    "crowd": {
+      "sheet": "portraits_1",
+      "index": 5,
+      "columns": 3,
+      "rows": 3
+    },
+    "babusia": {
+      "sheet": "portraits_1",
+      "index": 6,
+      "columns": 3,
+      "rows": 3
+    },
+    "natalka": {
+      "sheet": "portraits_1",
+      "index": 7,
+      "columns": 3,
+      "rows": 3
+    },
+    "guest": {
+      "sheet": "portraits_1",
+      "index": 8,
+      "columns": 3,
+      "rows": 3
+    },
+    "svyryd": {
+      "sheet": "portraits_2",
+      "index": 0,
+      "columns": 2,
+      "rows": 2
+    },
+    "innkeeper": {
+      "sheet": "portraits_2",
+      "index": 1,
+      "columns": 2,
+      "rows": 2
+    },
+    "hero_female": {
+      "sheet": "portraits_2",
+      "index": 2,
+      "columns": 2,
+      "rows": 2
+    },
+    "master": {
+      "sheet": "portraits_2",
+      "index": 3,
+      "columns": 2,
+      "rows": 2
+    }
+  },
+  "music": [
+    "school_theme",
+    "verba_theme",
+    "hub_theme",
+    "pokrova_theme",
+    "unease",
+    "aftermath_theme",
+    "lavka_theme",
+    "exam_theme",
+    "library_theme",
+    "thread_theme",
+    "winter_theme",
+    "mokryna_theme",
+    "carol_theme",
+    "hearth_theme",
+    "silence_theme",
+    "chase_theme",
+    "hordii_theme",
+    "dawn_theme",
+    "zeleni_theme",
+    "river_theme",
+    "martyn_theme",
+    "spring_theme",
+    "betrayal_theme",
+    "assembly_theme",
+    "fire_theme",
+    "berehynia_theme",
+    "mourning_theme",
+    "hrim_theme",
+    "bells_theme",
+    "summer_theme",
+    "kupala_theme",
+    "yavir_theme",
+    "kupala_prep",
+    "final_theme",
+    "lada_theme",
+    "final_choice",
+    "kobza_theme",
+    "wind_low",
+    "gate_theme",
+    "ritual_theme"
+  ],
+  "sfx": [
+    "string_pluck",
+    "boards_creak",
+    "descend",
+    "wind_syllable",
+    "house_bind",
+    "ui_click",
+    "ui_success",
+    "ui_spell"
+  ]
+}

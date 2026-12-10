@@ -15,6 +15,9 @@ func _run() -> void:
 	add_child(hub)
 	await get_tree().process_frame
 	_check(not hub.started, "Title screen did not open")
+	_check(hub.bg.texture != null, "Title artwork missing")
+	_check(hub.music_player.stream != null, "Title music missing")
+	_assets(hub.art)
 	hub._new_game()
 	_check(hub.started, "New game was not started")
 	_check(Story.blocking_scene() == "p_frame", "Opening scene was not offered")
@@ -29,6 +32,7 @@ func _run() -> void:
 		while Dialogue.is_active() and guard < 100:
 			guard += 1
 			_check(hub.dialog_view.visible, "Dialogue UI is hidden")
+			_check(hub.scene_art.texture != null, "Dialogue scene artwork missing")
 			match Dialogue.waiting:
 				Dialogue.Wait.ADVANCE:
 					_check(not hub.dialogue_text.text.is_empty(), "Line not rendered")
@@ -74,3 +78,48 @@ func _run() -> void:
 	await get_tree().process_frame
 	print("UI integration smoke: %d errors" % errors)
 	get_tree().quit(errors)
+
+func _assets(art) -> void:
+	var counts := [0, 0, 0]
+	var manifest: Dictionary = art.manifest
+	for id in manifest.get("backgrounds", {}):
+		var tex: Texture2D = art.background(str(id))
+		_check(tex != null and tex.get_width() > 100 and tex.get_height() > 60, "Background missing: " + str(id))
+		counts[0] += 1
+	var f := FileAccess.open("res://data/characters.json", FileAccess.READ)
+	var characters: Dictionary = JSON.parse_string(f.get_as_text())
+	for character in characters.values():
+		var id: String = character.get("id", "")
+		_check(art.portrait(id) != null, "Character portrait missing: " + id)
+	for id in manifest.get("portraits", {}):
+		_check(art.portrait(str(id)) != null, "Portrait missing: " + str(id))
+		counts[1] += 1
+	for folder in ["music", "sfx"]:
+		for id in manifest.get(folder, []):
+			var stream: AudioStream = art.audio(folder, str(id))
+			_check(stream != null and stream.get_length() > 0.05, "Audio missing: " + str(id))
+			if stream is AudioStreamWAV:
+				_check((stream.loop_mode == AudioStreamWAV.LOOP_FORWARD) == (folder == "music"), "Audio loop mismatch: " + str(id))
+				# Ensure the procedural renderer did not accidentally produce silence.
+				if not ResourceLoader.exists("res://assets/%s/%s.wav" % [folder, id]):
+					var peak := 0
+					for i in range(0, stream.data.size() - 1, 64):
+						peak = maxi(peak, absi(stream.data.decode_s16(i)))
+					_check(peak > 100, "Silent synthesized audio: " + str(id))
+			counts[2] += 1
+	var dir := DirAccess.open("res://data/dialogues")
+	for path in dir.get_files():
+		if not path.ends_with(".dlg"):
+			continue
+		var file := FileAccess.open("res://data/dialogues/" + path, FileAccess.READ)
+		for row in file.get_as_text().split("\n"):
+			var line := row.strip_edges()
+			if line.begins_with("@cue "):
+				var parts := line.split(" ", false)
+				if parts.size() >= 3:
+					var kind: String = parts[1]
+					var cue_id: String = parts[2]
+					match kind:
+						"bg": _check(manifest["backgrounds"].has(cue_id), "Unmapped background " + cue_id)
+						"music", "sfx": _check(manifest[kind].has(cue_id), "Unmapped audio " + cue_id)
+	print("Media coverage: %d backgrounds, %d portraits, %d audio cues" % counts)

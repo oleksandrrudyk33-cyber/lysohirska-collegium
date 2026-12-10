@@ -1,6 +1,7 @@
 extends Control
 ## Presentation only. Gameplay mutations go through the autoload API.
 const MINI_UI = preload("res://scripts/minigame_ui.gd")
+const VISUAL_ASSETS = preload("res://scripts/visual_assets.gd")
 const FRIEND_NAMES = {"ruta":"Рута", "hordii":"Гордій", "lukia":"Лукія", "pylypko":"Пилипко", "mokryna":"Мокрина"}
 const GOLD := Color("#e2bc78")
 const PAPER := Color("#f2e5c9")
@@ -11,6 +12,11 @@ var status: Label
 var memory_bar: ProgressBar
 var notice: Label
 var bg: TextureRect
+var art = VISUAL_ASSETS.new()
+var scene_art: TextureRect
+var portrait: TextureRect
+var ui_player: AudioStreamPlayer
+var music_fade: Tween
 var backdrop: ColorRect
 var location: Label
 var music_player: AudioStreamPlayer
@@ -99,27 +105,58 @@ func _ready() -> void:
 	dialog_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog_view.add_theme_constant_override("separation", 12)
 	stack.add_child(dialog_view)
-	speaker = _label(dialog_view, "", 30)
+	var dialogue_body := HBoxContainer.new()
+	dialogue_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dialogue_body.add_theme_constant_override("separation", 22)
+	dialog_view.add_child(dialogue_body)
+	var art_column := VBoxContainer.new()
+	art_column.custom_minimum_size.x = 390
+	art_column.add_theme_constant_override("separation", 10)
+	dialogue_body.add_child(art_column)
+	scene_art = TextureRect.new()
+	scene_art.custom_minimum_size = Vector2(390, 218)
+	scene_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scene_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	scene_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_column.add_child(scene_art)
+	portrait = TextureRect.new()
+	portrait.custom_minimum_size.y = 166
+	portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_column.add_child(portrait)
+	portrait.hide()
+	var text_column := VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_theme_constant_override("separation", 10)
+	dialogue_body.add_child(text_column)
+	speaker = _label(text_column, "", 28)
 	speaker.modulate = GOLD
 	var text_scroll := ScrollContainer.new()
 	text_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	dialog_view.add_child(text_scroll)
-	dialogue_text = _label(text_scroll, "", 25)
+	text_column.add_child(text_scroll)
+	dialogue_text = _label(text_scroll, "", 22)
 	dialogue_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var action_scroll := ScrollContainer.new()
-	action_scroll.custom_minimum_size.y = 210
+	action_scroll.custom_minimum_size.y = 170
 	action_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	dialog_view.add_child(action_scroll)
+	text_column.add_child(action_scroll)
 	actions = VBoxContainer.new()
 	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_scroll.add_child(actions)
 	dialog_view.hide()
 	music_player = AudioStreamPlayer.new()
 	sfx_player = AudioStreamPlayer.new()
+	ui_player = AudioStreamPlayer.new()
+	music_player.volume_db = -9.0
+	sfx_player.volume_db = -10.0
+	ui_player.volume_db = -18.0
 	add_child(music_player)
 	add_child(sfx_player)
+	add_child(ui_player)
 	Dialogue.scene_started.connect(_scene_started)
 	Dialogue.scene_finished.connect(_scene_finished)
 	Dialogue.line_shown.connect(_line)
@@ -158,7 +195,7 @@ func _make_theme() -> Theme:
 		t.set_stylebox(state, "Button", box)
 		t.set_color("font_color", "Button", PAPER)
 	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(0.07, 0.10, 0.14, 0.93)
+	panel.bg_color = Color(0.035, 0.055, 0.075, 0.83)
 	panel.border_color = Color("#77654e")
 	panel.set_border_width_all(1)
 	panel.set_corner_radius_all(12)
@@ -178,6 +215,7 @@ func _button(parent: Node, title: String, callback: Callable, disabled := false)
 	b.text = title
 	b.custom_minimum_size.y = 44
 	b.disabled = disabled
+	b.pressed.connect(_ui_click)
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b
@@ -206,10 +244,8 @@ func _changed() -> void:
 
 func _title_screen() -> void:
 	started = false
-	music_player.stop()
-	current_music = ""
-	bg.texture = load("res://assets/backgrounds/placeholder.svg") as Texture2D
-	bg.modulate = Color(1, 1, 1, 0.8)
+	_show_art("title")
+	_set_music("kobza_theme")
 	hub_view.show()
 	dialog_view.hide()
 	nav.hide()
@@ -220,6 +256,8 @@ func _title_screen() -> void:
 	_label(page, "У глибині землі є школа, де слово має вагу. Увійди, якщо готовий пам'ятати.")
 	_button(page, "Нова історія", _new_game)
 	_button(page, "Продовжити зі збереження", _load_game, not Game.has_save())
+	_button(page, "Звук: увімкнути / вимкнути", _toggle_sound)
+	_illustration(page, "title", 160)
 
 func _new_game() -> void:
 	Game.new_game()
@@ -257,6 +295,10 @@ func _render() -> void:
 	_clear(page)
 	_refresh_status()
 	location.text = "КОЛЕГІЯ  /  " + tab.to_upper()
+	var courtyard := _courtyard_id()
+	var view_id: String = str({"Лавка":"lavka", "Магія":"classroom", "Ремесла":"workshop_wax", "Друзі":"dorm"}.get(tab, courtyard))
+	_show_art(view_id)
+	_set_music(["hub_theme", "winter_theme", "spring_theme", "summer_theme"][Calendar.season_index()])
 	var blocked: String = Story.blocking_scene()
 	var chapter: Dictionary = Story.current_chapter()
 	var title: String = str(chapter.get("title", "Лисогірська Колегія"))
@@ -267,6 +309,7 @@ func _render() -> void:
 		_label(page, "Час не рухається, доки не завершиш цю сцену.", 15)
 	match tab:
 		"Двір":
+			_illustration(page, courtyard, 128)
 			_label(page, "%s · Дім %s" % [GameState.hero_name if GameState.hero_name != "" else "Вступник", GameState.house_name()])
 			_label(page, title, 22)
 			_label(page, "Пам'ять %d/%d — %s" % [GameState.memory, GameState.memory_cap(), GameState.memory_tier_text()])
@@ -317,6 +360,7 @@ func _render() -> void:
 		"Збереження":
 			_button(page, "Зберегти у слот 1", _save)
 			_button(page, "Завантажити слот 1", _load_game, not Game.has_save())
+			_button(page, "Звук: увімкнути / вимкнути", _toggle_sound)
 
 func _calendar() -> void:
 	_label(page, "%s · день %d із %d · %s" % [Calendar.season_name(), Calendar.day, Calendar.total_days, Calendar.slot_name()])
@@ -379,6 +423,8 @@ func _cast(word: String, sign_choice: OptionButton, element_choice: OptionButton
 	var sign: String = str(sign_choice.get_item_metadata(sign_choice.selected))
 	var element: String = str(element_choice.get_item_metadata(element_choice.selected))
 	var result: Dictionary = Magic.cast(word, sign, element)
+	if result.get("ok", false):
+		_play(ui_player, "sfx", "ui_spell")
 	_notify(str(result.get("text", "")) if result.get("ok", false) else "Не вдалося: " + str(result.get("reason", "")))
 	_render()
 
@@ -447,6 +493,7 @@ func _work(id: String, quality: float = 1.0) -> void:
 		return
 	var result: Dictionary = Economy.work(id, quality)
 	if result.get("ok", false):
+		_play(ui_player, "sfx", "ui_success")
 		_notify("Зароблено %d дрібок · рівень %d" % [result["earned"], result["level"]])
 		Calendar.advance_slot()
 	_render()
@@ -454,6 +501,7 @@ func _work(id: String, quality: float = 1.0) -> void:
 func _practice_sign() -> void:
 	hub_view.hide()
 	dialog_view.show()
+	portrait.hide()
 	speaker.text = "Тренування знаків"
 	dialogue_text.text = "Намалюй коло. Це тренування, воно не витрачає пам'ять."
 	_clear(actions)
@@ -487,6 +535,7 @@ func _scene_started(id: String) -> void:
 	dialog_view.show()
 	location.text = "ІСТОРІЯ  /  " + _scene_title(id)
 	speaker.text = ""
+	portrait.hide()
 	dialogue_text.text = ""
 	hint_text = ""
 	_clear(actions)
@@ -500,6 +549,8 @@ func _scene_finished(id: String) -> void:
 func _line(line: Dictionary) -> void:
 	_clear(actions)
 	speaker.text = "ОПОВІДЬ" if line.get("narration", false) else str(line.get("name", line.get("who", "")))
+	portrait.texture = art.portrait(str(line.get("id", ""))) if not line.get("narration", false) else null
+	portrait.visible = portrait.texture != null
 	dialogue_text.text = str(line.get("text", ""))
 	var note: String = str(line.get("note", ""))
 	if note != "":
@@ -534,29 +585,28 @@ func _minigame(name: String, params: Dictionary) -> void:
 		_label(actions, hint_text, 16)
 	var mini := MINI_UI.new()
 	actions.add_child(mini)
-	mini.completed.connect(Dialogue.submit_minigame)
+	mini.completed.connect(func(ok: bool, score: float):
+		if ok:
+			_play(ui_player, "sfx", "ui_success")
+		Dialogue.submit_minigame(ok, score)
+	)
 	mini.setup(name, params)
 
 func _cue(name: String, args: String) -> void:
 	match name:
 		"bg":
-			current_bg = args
-			bg.texture = _asset("backgrounds", args, ["webp", "png", "jpg", "svg"]) as Texture2D
-			if bg.texture == null:
-				bg.texture = load("res://assets/backgrounds/placeholder.svg") as Texture2D
-			bg.modulate = Color(1, 1, 1, 0.6)
-			backdrop.color = Color.from_hsv(float(posmod(args.hash(), 360)) / 360.0, 0.30, 0.20)
-			location.text = "ІСТОРІЯ  /  " + args.replace("_", " ").capitalize()
+			_show_art(args)
+			location.text = "ІСТОРІЯ  /  " + art.location_name(args)
 		"music":
-			if args != current_music:
-				current_music = args
-				_play(music_player, "music", args)
+			_set_music(args)
 		"sfx":
 			_play(sfx_player, "sfx", args)
 		"fade_out":
-			var tween := create_tween()
+			var tween := create_tween().set_parallel(true)
 			tween.tween_property(bg, "modulate:a", 0.0, 0.25)
-			tween.tween_property(bg, "modulate:a", 0.6, 0.45)
+			tween.tween_property(scene_art, "modulate:a", 0.0, 0.25)
+			tween.chain().tween_property(bg, "modulate:a", 0.80, 0.45)
+			tween.parallel().tween_property(scene_art, "modulate:a", 1.0, 0.45)
 		"credits":
 			credits_requested = true
 		"minigame_hint":
@@ -565,17 +615,62 @@ func _cue(name: String, args: String) -> void:
 		"ui_notice", "party_join":
 			_notify(args)
 
-func _asset(folder: String, id: String, extensions: Array) -> Resource:
-	for ext in extensions:
-		var path := "res://assets/%s/%s.%s" % [folder, id, ext]
-		if ResourceLoader.exists(path):
-			return load(path)
-	return null
+func _courtyard_id() -> String:
+	match Calendar.season_index():
+		1: return "yard_snow"
+		2: return "yard_spring_morning" if Calendar.slot == 0 else "yard_spring"
+		3: return "yard_summer_morning" if Calendar.slot == 0 else "yard_summer"
+	return "yard_dusk" if Calendar.slot == 2 else "yard"
+
+func _show_art(id: String) -> void:
+	if current_bg == id and bg.texture != null:
+		return
+	current_bg = id
+	var texture: Texture2D = art.background(id)
+	if texture == null:
+		texture = art.background("title")
+	bg.texture = texture
+	bg.modulate = art.tint(id)
+	bg.modulate.a = 0.80
+	if scene_art != null:
+		scene_art.texture = texture
+		scene_art.modulate = art.tint(id)
+
+func _illustration(parent: Node, id: String, height: int) -> void:
+	var view := TextureRect.new()
+	view.texture = art.background(id)
+	view.modulate = art.tint(id)
+	view.custom_minimum_size.y = height
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(view)
+
+func _set_music(id: String) -> void:
+	if id == current_music and music_player.playing:
+		return
+	current_music = id
+	if music_fade != null and music_fade.is_valid():
+		music_fade.kill()
+	_play(music_player, "music", id)
+	music_player.volume_db = -22.0
+	music_fade = create_tween()
+	music_fade.tween_property(music_player, "volume_db", -9.0, 0.50)
+
+func _toggle_sound() -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_mute(bus, not AudioServer.is_bus_mute(bus))
+	_notify("Звук вимкнено." if AudioServer.is_bus_mute(bus) else "Звук увімкнено.")
+
+func _ui_click() -> void:
+	if ui_player != null:
+		_play(ui_player, "sfx", "ui_click")
 
 func _play(player: AudioStreamPlayer, folder: String, id: String) -> void:
-	player.stop()
-	player.stream = _asset(folder, id, ["ogg", "wav", "mp3"]) as AudioStream
-	if player.stream != null:
+	var stream: AudioStream = art.audio(folder, id)
+	if stream != null:
+		player.stop()
+		player.stream = stream
 		player.play()
 
 func _finished(id: String) -> void:
@@ -589,8 +684,11 @@ func _show_ending() -> void:
 	nav.hide()
 	_clear(page)
 	location.text = "КІНЕЦЬ ІСТОРІЇ"
+	_show_art("barrow_vision" if ending == "true_name" else ("well_ghost" if ending == "silence" else "river_dawn"))
+	_set_music("final_theme" if ending == "true_name" else "final_choice")
 	_label(page, str(ENDINGS.get(ending, ending)), 44).modulate = GOLD
 	_label(page, "Зібрано складів: %d/7 · Пам'ять: %d" % [GameState.syllable_count(), GameState.memory])
+	_illustration(page, current_bg, 145)
 	if not credits_requested:
 		_button(page, "Епілог · Корчма «Три вітри»", _epilogue)
 	else:
@@ -611,3 +709,11 @@ func _credits() -> void:
 	_label(page, "Лисогірська Колегія", 38)
 	_label(page, "Оригінальна історія за мотивами українського фольклору.\nСюжет · Рушій · Візуальний шар\nДякуємо за подорож.")
 	_button(page, "До заставки", _title_screen)
+
+func _exit_tree() -> void:
+	if music_fade != null and music_fade.is_valid():
+		music_fade.kill()
+	for player in [music_player, sfx_player, ui_player]:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
