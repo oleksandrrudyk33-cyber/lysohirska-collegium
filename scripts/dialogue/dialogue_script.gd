@@ -32,8 +32,8 @@ var errors: Array = []
 var _entries: Array = []
 
 
-static func load_file(file_path: String) -> DialogueScript:
-	var ds := DialogueScript.new()
+static func load_file(file_path: String) -> RefCounted:
+	var ds = load("res://scripts/dialogue/dialogue_script.gd").new()
 	ds.path = file_path
 	var f := FileAccess.open(file_path, FileAccess.READ)
 	if f == null:

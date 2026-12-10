@@ -436,26 +436,16 @@ func _craft_preview(id: String) -> void:
 	_label(page, craft.display_name, 32)
 	_label(page, craft.minigame, 22)
 	_label(page, "Наставник: " + craft.mentor + " · Виріб: " + craft.product)
-	if id == "pysankarstvo":
-		var sign_ui := MINI_UI.new()
-		page.add_child(sign_ui)
-		sign_ui.completed.connect(func(ok: bool, _score: float):
-			if ok:
-				_work(id)
-			else:
-				_notify("Роботу не завершено.")
-				_render()
-		)
-		sign_ui.setup("sign", {"shape":"kolo"})
-	else:
-		_label(page, "Підготуй матеріали та заверши роботу. Якість: звичайна.")
-		_button(page, "Працювати один слот", _work.bind(id))
-	_button(page, "Повернутися", _render)
+	var workshop = load("res://scripts/craft_workshop.gd").new()
+	page.add_child(workshop)
+	workshop.finished.connect(func(quality: float): _work(id, quality))
+	workshop.cancelled.connect(_render)
+	workshop.setup(id)
 
-func _work(id: String) -> void:
+func _work(id: String, quality: float = 1.0) -> void:
 	if Story.blocking_scene() != "":
 		return
-	var result: Dictionary = Economy.work(id)
+	var result: Dictionary = Economy.work(id, quality)
 	if result.get("ok", false):
 		_notify("Зароблено %d дрібок · рівень %d" % [result["earned"], result["level"]])
 		Calendar.advance_slot()

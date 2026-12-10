@@ -61,6 +61,14 @@ func _run() -> void:
 		_check(mini.get_child_count() > 0, "Minigame interface failed: " + m)
 		mini.queue_free()
 		await get_tree().process_frame
+	for id in Economy.crafts:
+		var workshop = load("res://scripts/craft_workshop.gd").new()
+		add_child(workshop)
+		workshop.setup(str(id))
+		await get_tree().process_frame
+		_check(workshop.get_child_count() > 2, "Craft UI not built: " + str(id))
+		workshop.queue_free()
+		await get_tree().process_frame
 	hub.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
