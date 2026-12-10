@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_spell")
-word = "Зв'яжи"
-sign = "коло"
-element = "вогонь"
+word = "zviazhy"
+sign = "kolo"
+element = "vohon"
 memory_cost = 3
 description = "Вогняна пастка: коло з вогню тримає ворога на місці."

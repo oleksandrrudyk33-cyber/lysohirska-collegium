@@ -1,0 +1,17 @@
+{
+  "words": {
+    "zviazhy": {"name": "Зав'яжи", "syllables": 3, "desc": "Тримає: прив'язує дію, річ чи ворога до місця."},
+    "pusty": {"name": "Пусти", "syllables": 2, "desc": "Розв'язує вузол, відчиняє замок, послаблює зв'язок."},
+    "svity": {"name": "Світи", "syllables": 2, "desc": "Дає світло. Найпростіше Слово, з якого починають."},
+    "stan": {"name": "Стань", "syllables": 1, "desc": "Ставить перепону: стіну, щит, зупинку."},
+    "rushai": {"name": "Рушай", "syllables": 2, "desc": "Рухає річ або тебе самого."},
+    "tykho": {"name": "Тихо", "syllables": 2, "desc": "Гасить звук. Небезпечне: з ним легко загубити власний голос."},
+    "nazvy": {"name": "Назви", "syllables": 2, "desc": "Відкриває справжнє ім'я речі. Потребує великої ціни."},
+    "zghadai": {"name": "Згадай", "syllables": 3, "desc": "Повертає втрачене. Єдине Слово, що лікує пам'ять (на коротко)."}
+  },
+  "signs": ["kolo", "promin", "khvylia"],
+  "sign_names": {"kolo": "коло", "promin": "промінь", "khvylia": "хвиля"},
+  "elements": ["vohon", "voda", "zemlia", "viter"],
+  "element_names": {"vohon": "вогонь", "voda": "вода", "zemlia": "земля", "viter": "вітер"},
+  "costs": {"word": 1, "full": 3, "true_name": 10, "ritual": 25}
+}

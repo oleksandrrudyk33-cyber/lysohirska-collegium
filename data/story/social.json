@@ -1,0 +1,281 @@
+{
+ "beats": [
+  {
+   "id": "ruta_1",
+   "friend": "ruta",
+   "label": "eavesdrop",
+   "title": "Нотний зошит",
+   "min_trust": 0,
+   "season_from": 0,
+   "day_from": 2,
+   "gain": 1
+  },
+  {
+   "id": "ruta_2",
+   "friend": "ruta",
+   "label": "river",
+   "title": "Пісня про воду",
+   "min_trust": 1,
+   "season_from": 0,
+   "day_from": 12,
+   "gain": 1
+  },
+  {
+   "id": "ruta_3",
+   "friend": "ruta",
+   "label": "mother",
+   "title": "Рушник матері",
+   "min_trust": 2,
+   "season_from": 1,
+   "day_from": 32,
+   "gain": 1
+  },
+  {
+   "id": "ruta_4",
+   "friend": "ruta",
+   "label": "winter",
+   "title": "Пісня без слів",
+   "min_trust": 3,
+   "season_from": 2,
+   "day_from": 62,
+   "gain": 1
+  },
+  {
+   "id": "ruta_5",
+   "friend": "ruta",
+   "label": "letter",
+   "title": "Лист на воді",
+   "min_trust": 4,
+   "season_from": 2,
+   "day_from": 90,
+   "gain": 1
+  },
+  {
+   "id": "hordii_1",
+   "friend": "hordii",
+   "label": "letters",
+   "title": "Листи під дверима",
+   "min_trust": 0,
+   "season_from": 0,
+   "day_from": 2,
+   "gain": 1
+  },
+  {
+   "id": "hordii_2",
+   "friend": "hordii",
+   "label": "hunt",
+   "title": "Полювання на лісового духа",
+   "min_trust": 1,
+   "season_from": 0,
+   "day_from": 12,
+   "gain": 1
+  },
+  {
+   "id": "hordii_3",
+   "friend": "hordii",
+   "label": "sword",
+   "title": "Дідів меч",
+   "min_trust": 2,
+   "season_from": 1,
+   "day_from": 32,
+   "gain": 1
+  },
+  {
+   "id": "hordii_4",
+   "friend": "hordii",
+   "label": "silence",
+   "title": "Що він мовчить",
+   "min_trust": 3,
+   "season_from": 2,
+   "day_from": 62,
+   "gain": 1
+  },
+  {
+   "id": "hordii_5",
+   "friend": "hordii",
+   "label": "forge",
+   "title": "Кузня на світанку",
+   "min_trust": 4,
+   "season_from": 2,
+   "day_from": 90,
+   "gain": 1
+  },
+  {
+   "id": "lukia_1",
+   "friend": "lukia",
+   "label": "door",
+   "title": "Двері Печі",
+   "min_trust": 0,
+   "season_from": 0,
+   "day_from": 2,
+   "gain": 1
+  },
+  {
+   "id": "lukia_2",
+   "friend": "lukia",
+   "label": "oven",
+   "title": "Зілля, що не пахне",
+   "min_trust": 1,
+   "season_from": 0,
+   "day_from": 12,
+   "gain": 1
+  },
+  {
+   "id": "lukia_3",
+   "friend": "lukia",
+   "label": "grandma",
+   "title": "Бабуся Лади",
+   "min_trust": 2,
+   "season_from": 1,
+   "day_from": 32,
+   "gain": 1
+  },
+  {
+   "id": "lukia_4",
+   "friend": "lukia",
+   "label": "family",
+   "title": "Книга її роду",
+   "min_trust": 3,
+   "season_from": 2,
+   "day_from": 62,
+   "gain": 1
+  },
+  {
+   "id": "lukia_5",
+   "friend": "lukia",
+   "label": "fire",
+   "title": "Вогонь без Слова",
+   "min_trust": 4,
+   "season_from": 2,
+   "day_from": 90,
+   "gain": 1
+  },
+  {
+   "id": "pylypko_1",
+   "friend": "pylypko",
+   "label": "pie",
+   "title": "Пиріг, що лікує",
+   "min_trust": 0,
+   "season_from": 0,
+   "day_from": 2,
+   "gain": 1
+  },
+  {
+   "id": "pylypko_2",
+   "friend": "pylypko",
+   "label": "notes",
+   "title": "Старі нотатки",
+   "min_trust": 1,
+   "season_from": 0,
+   "day_from": 12,
+   "gain": 1
+  },
+  {
+   "id": "pylypko_3",
+   "friend": "pylypko",
+   "label": "stove",
+   "title": "Запічок",
+   "min_trust": 2,
+   "season_from": 1,
+   "day_from": 32,
+   "gain": 1
+  },
+  {
+   "id": "pylypko_4",
+   "friend": "pylypko",
+   "label": "hidden",
+   "title": "Прихований хід",
+   "min_trust": 3,
+   "season_from": 2,
+   "day_from": 62,
+   "gain": 1
+  },
+  {
+   "id": "pylypko_5",
+   "friend": "pylypko",
+   "label": "name",
+   "title": "Справжнє ім'я домовика",
+   "min_trust": 4,
+   "season_from": 2,
+   "day_from": 90,
+   "gain": 1
+  },
+  {
+   "id": "mokryna_1",
+   "friend": "mokryna",
+   "label": "hours",
+   "title": "Тихі години",
+   "min_trust": 0,
+   "season_from": 0,
+   "day_from": 2,
+   "gain": 1,
+   "requires": "not flag(\"mokryna_vanished\")"
+  },
+  {
+   "id": "mokryna_2",
+   "friend": "mokryna",
+   "label": "legends",
+   "title": "Легенди про Ладу",
+   "min_trust": 1,
+   "season_from": 0,
+   "day_from": 12,
+   "gain": 1,
+   "requires": "not flag(\"mokryna_vanished\")"
+  },
+  {
+   "id": "mokryna_3",
+   "friend": "mokryna",
+   "label": "thread",
+   "title": "Нитка Мокрини",
+   "min_trust": 2,
+   "season_from": 1,
+   "day_from": 32,
+   "gain": 1,
+   "requires": "not flag(\"mokryna_vanished\")"
+  },
+  {
+   "id": "mokryna_4",
+   "friend": "mokryna",
+   "label": "margins",
+   "title": "Поля книги",
+   "min_trust": 3,
+   "season_from": 1,
+   "day_from": 48,
+   "gain": 1,
+   "requires": "not flag(\"mokryna_vanished\")"
+  },
+  {
+   "id": "mokryna_5",
+   "friend": "mokryna",
+   "label": "last",
+   "title": "Її останнє слово",
+   "min_trust": 4,
+   "season_from": 2,
+   "day_from": 66,
+   "gain": 1,
+   "requires": "not flag(\"mokryna_vanished\")"
+  }
+ ],
+ "likes": {
+  "ruta": [
+   "rushnyk",
+   "pysanka"
+  ],
+  "hordii": [
+   "horseshoe",
+   "iron_charm"
+  ],
+  "lukia": [
+   "potion",
+   "herbs"
+  ],
+  "pylypko": [
+   "pie",
+   "kalach"
+  ],
+  "mokryna": [
+   "scroll",
+   "thread"
+  ]
+ }
+}

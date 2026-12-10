@@ -1,0 +1,18 @@
+{
+  "total_days": 120,
+  "holidays": [
+    {"id": "pokrova", "day": 14, "name": "Покрова", "memory_bonus": 20},
+    {"id": "koliadky", "day": 47, "name": "Колядки", "memory_bonus": 20},
+    {"id": "nich_movchannia", "day": 55, "name": "Ніч мовчання", "memory_bonus": 0},
+    {"id": "zeleni_sviata", "day": 70, "name": "Зелені свята", "memory_bonus": 20},
+    {"id": "kupala", "day": 110, "name": "Купальська ніч", "memory_bonus": 0}
+  ],
+  "tuition_due": [
+    {"day": 20, "semester": 1, "name": "Плата за осінній семестр"},
+    {"day": 65, "semester": 2, "name": "Плата за весняний семестр"}
+  ],
+  "exams": [
+    {"day": 28, "id": "autumn_exam", "name": "Осінній іспит"},
+    {"day": 88, "id": "spring_exam", "name": "Весняний іспит"}
+  ]
+}

@@ -9,6 +9,6 @@ display_name = "Різьба по дереву"
 product = "Сопілки, посохи, ключі"
 minigame = "Різання по контуру"
 magic_use = "Музичні інструменти, посохи-провідники"
-mentor = "Охрім Сивий"
+mentor = "Свирид"
 income_min_talan = 3
 income_max_talan = 7
