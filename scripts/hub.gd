@@ -444,9 +444,11 @@ func _scene_started(id: String) -> void:
 	hint_text = ""
 	_clear(actions)
 
-func _scene_finished(_id: String) -> void:
+func _scene_finished(id: String) -> void:
 	_clear(actions)
 	_render.call_deferred()
+	if id == "epilogue" and credits_requested:
+		_credits.call_deferred()
 
 func _line(line: Dictionary) -> void:
 	_clear(actions)
@@ -542,10 +544,15 @@ func _show_ending() -> void:
 	location.text = "КІНЕЦЬ ІСТОРІЇ"
 	_label(page, str(ENDINGS.get(ending, ending)), 44).modulate = GOLD
 	_label(page, "Зібрано складів: %d/7 · Пам'ять: %d" % [GameState.syllable_count(), GameState.memory])
-	_button(page, "Титри", _credits)
-	if credits_requested:
+	if not credits_requested:
+		_button(page, "Епілог · Корчма «Три вітри»", _epilogue)
+	else:
 		_label(page, "Історія завершена. Дякуємо, що слухали вітер.")
+	_button(page, "Титри", _credits)
 	_button(page, "До заставки", _title_screen)
+
+func _epilogue() -> void:
+	Dialogue.start("res://data/dialogues/epilogue.dlg", "tavern", "epilogue")
 
 func _credits() -> void:
 	_clear(page)

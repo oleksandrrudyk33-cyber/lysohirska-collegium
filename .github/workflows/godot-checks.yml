@@ -25,5 +25,5 @@ jobs:
       - name: UI startup smoke test
         run: |
           set -o pipefail
-          Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 30 2>&1 | tee /tmp/ui.log
+          Godot_v4.3-stable_linux.x86_64 --verbose --headless --path . res://tests/test_ui.tscn 2>&1 | tee /tmp/ui.log
           if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|ERROR:' /tmp/ui.log; then exit 1; fi

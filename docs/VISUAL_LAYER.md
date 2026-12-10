@@ -12,6 +12,6 @@
 ```sh
 godot --headless --editor --path . --import
 godot --headless --path . res://tests/test_main.tscn
-godot --headless --path . --quit-after 15
+godot --headless --path . res://tests/test_ui.tscn
 ```
 Ручна перевірка: нова гра → пролог → ім'я → розподіл → хаб; обов'язкові та необов'язкові сцени; кожний вид мініігри; застава й викуп; збереження/завантаження; три кінцівки.
