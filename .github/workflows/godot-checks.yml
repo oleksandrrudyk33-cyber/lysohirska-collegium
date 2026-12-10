@@ -1,0 +1,29 @@
+name: Godot 4.3 checks
+on:
+  pull_request:
+  push:
+    branches: ['ui/collegium-visual-layer']
+permissions:
+  contents: read
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        run: |
+          curl -fL --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.3-stable_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+          rm godot.zip
+      - name: Import project
+        run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --import
+      - name: Engine tests
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . res://tests/test_main.tscn
+      - name: UI startup smoke test
+        run: |
+          set -o pipefail
+          Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 30 2>&1 | tee /tmp/ui.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|ERROR:' /tmp/ui.log; then exit 1; fi
