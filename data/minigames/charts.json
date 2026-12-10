@@ -1,0 +1,8 @@
+{
+  "sopilka_pokrova": {"bpm": 90, "threshold": 0.55, "pattern": "0 . 1 . 2 . 1 . 0 1 2 1 0 . . ."},
+  "river_song": {"bpm": 84, "threshold": 0.6, "pattern": "0 1 . 2 1 0 . 1 2 . 0 1 2 1 . 0"},
+  "carol": {"bpm": 76, "threshold": 0.6, "pattern": "1 . 1 2 . 2 0 . 1 . 2 1 0 . . 1"},
+  "gopak": {"bpm": 132, "threshold": 0.6, "pattern": "0 1 0 2 1 0 2 1 0 1 2 0 1 2 0 2 1 0 1 2"},
+  "final_recital": {"bpm": 72, "threshold": 0.7, "pattern": "1 . 0 . 2 . 1 2 0 . 1 . 2 0 1 . . 2 1 0 . 1 . 2"},
+  "fire_rescue": {"bpm": 110, "threshold": 0.5, "pattern": "0 1 2 0 1 2 0 2 1 0 2 1 0 1 2 0"}
+}

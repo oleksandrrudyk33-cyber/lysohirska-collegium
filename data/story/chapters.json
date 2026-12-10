@@ -1,0 +1,716 @@
+[
+ {
+  "id": "ch0",
+  "title": "Пролог «Колодязь»",
+  "scenes": [
+   {
+    "id": "p_frame",
+    "file": "prologue",
+    "label": "frame_open",
+    "day": 1,
+    "slot": 0,
+    "slot_cost": 0,
+    "mandatory": true
+   },
+   {
+    "id": "p_well",
+    "file": "prologue",
+    "label": "well",
+    "day": 1,
+    "slot": 0,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "p_frame"
+   },
+   {
+    "id": "p_gate",
+    "file": "prologue",
+    "label": "pylypko_gate",
+    "day": 1,
+    "slot": 0,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "p_well"
+   },
+   {
+    "id": "p_sorting",
+    "file": "prologue",
+    "label": "sorting",
+    "day": 1,
+    "slot": 0,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "p_gate"
+   },
+   {
+    "id": "p_word",
+    "file": "prologue",
+    "label": "first_word",
+    "day": 1,
+    "slot": 0,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "p_sorting"
+   },
+   {
+    "id": "p_night",
+    "file": "prologue",
+    "label": "first_night",
+    "day": 1,
+    "slot": 0,
+    "slot_cost": 3,
+    "mandatory": true,
+    "after": "p_word"
+   }
+  ]
+ },
+ {
+  "id": "ch1",
+  "title": "Розділ 1. «Перший тиждень»",
+  "scenes": [
+   {
+    "id": "c1_interview",
+    "file": "ch01",
+    "label": "interview",
+    "day": 2,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c1_lesson",
+    "file": "ch01",
+    "label": "first_lesson",
+    "day": 2,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c1_interview"
+   },
+   {
+    "id": "c1_orientation",
+    "file": "ch01",
+    "label": "orientation",
+    "day": 2,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "c1_friends",
+    "file": "ch01",
+    "label": "meet_friends",
+    "day": 3,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true
+   }
+  ]
+ },
+ {
+  "id": "ch2",
+  "title": "Розділ 2. «Покрова»",
+  "scenes": [
+   {
+    "id": "c2_pokrova",
+    "file": "ch02",
+    "label": "pokrova",
+    "day": 14,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c2_seat",
+    "file": "ch02",
+    "label": "cold_seat",
+    "day": 14,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c2_pokrova"
+   }
+  ]
+ },
+ {
+  "id": "ch3",
+  "title": "Розділ 3. «Лавка»",
+  "scenes": [
+   {
+    "id": "c3_kornii",
+    "file": "ch03",
+    "label": "kornii",
+    "day": 16,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c3_ruta_debt",
+    "file": "ch03",
+    "label": "ruta_debt",
+    "day": 18,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c3_kornii"
+   },
+   {
+    "id": "c3_tuition",
+    "file": "ch03",
+    "label": "tuition_notice",
+    "day": 20,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c3_nameless",
+    "file": "ch03",
+    "label": "nameless",
+    "day": 22,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c3_kornii"
+   },
+   {
+    "id": "c3_overdue",
+    "file": "ch03",
+    "label": "overdue",
+    "day": 27,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "requires": "flag(\"tuition_overdue\")"
+   },
+   {
+    "id": "c3_exam",
+    "file": "ch03",
+    "label": "exam",
+    "day": 28,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   }
+  ]
+ },
+ {
+  "id": "ch4",
+  "title": "Розділ 4. «Книгозбірня»",
+  "scenes": [
+   {
+    "id": "c4_rules",
+    "file": "ch04",
+    "label": "rules",
+    "day": 31,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c4_maze",
+    "file": "ch04",
+    "label": "maze",
+    "day": 33,
+    "slot": 1,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "c4_rules"
+   },
+   {
+    "id": "c4_stranger",
+    "file": "ch04",
+    "label": "stranger",
+    "day": 33,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c4_maze"
+   }
+  ]
+ },
+ {
+  "id": "ch5",
+  "title": "Розділ 5. «Колядки»",
+  "scenes": [
+   {
+    "id": "c5_village",
+    "file": "ch05",
+    "label": "village",
+    "day": 47,
+    "slot": 1,
+    "slot_cost": 0,
+    "mandatory": true
+   },
+   {
+    "id": "c5_lanterns",
+    "file": "ch05",
+    "label": "lanterns",
+    "day": 47,
+    "slot": 1,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "c5_village"
+   },
+   {
+    "id": "c5_return",
+    "file": "ch05",
+    "label": "return",
+    "day": 47,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c5_lanterns"
+   }
+  ]
+ },
+ {
+  "id": "ch6",
+  "title": "Розділ 6. «Ніч мовчання»",
+  "scenes": [
+   {
+    "id": "c6_tradition",
+    "file": "ch06",
+    "label": "tradition",
+    "day": 55,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c6_chase",
+    "file": "ch06",
+    "label": "chase",
+    "day": 55,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "c6_tradition"
+   },
+   {
+    "id": "c6_hordii",
+    "file": "ch06",
+    "label": "hordii",
+    "day": 55,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c6_chase"
+   }
+  ]
+ },
+ {
+  "id": "ch7",
+  "title": "Розділ 7. «Зелені свята»",
+  "scenes": [
+   {
+    "id": "c7_green",
+    "file": "ch07",
+    "label": "green",
+    "day": 70,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c7_river",
+    "file": "ch07",
+    "label": "river",
+    "day": 70,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c7_green"
+   }
+  ]
+ },
+ {
+  "id": "ch8",
+  "title": "Розділ 8. «Зрада»",
+  "scenes": [
+   {
+    "id": "c8_ledger",
+    "file": "ch08",
+    "label": "ledger",
+    "day": 74,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c8_pylypko",
+    "file": "ch08",
+    "label": "pylypko",
+    "day": 74,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c8_ledger"
+   },
+   {
+    "id": "c8_choice",
+    "file": "ch08",
+    "label": "choice",
+    "day": 76,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c8_pylypko"
+   }
+  ]
+ },
+ {
+  "id": "ch9",
+  "title": "Розділ 9. «Спалена книгозбірня»",
+  "scenes": [
+   {
+    "id": "c9_fire",
+    "file": "ch09",
+    "label": "fire",
+    "day": 84,
+    "slot": 2,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c9_mokryna",
+    "file": "ch09",
+    "label": "mokryna",
+    "day": 85,
+    "slot": 0,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "c9_fire"
+   },
+   {
+    "id": "c9_well",
+    "file": "ch09",
+    "label": "well",
+    "day": 85,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c9_mokryna"
+   },
+   {
+    "id": "c9_exam",
+    "file": "ch09",
+    "label": "exam",
+    "day": 88,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   }
+  ]
+ },
+ {
+  "id": "ch10",
+  "title": "Розділ 10. «Громова наука»",
+  "scenes": [
+   {
+    "id": "c10_tower",
+    "file": "ch10",
+    "label": "tower",
+    "day": 92,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true
+   },
+   {
+    "id": "c10_trial",
+    "file": "ch10",
+    "label": "trial",
+    "day": 94,
+    "slot": 1,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c10_tower"
+   },
+   {
+    "id": "c10_letter",
+    "file": "ch10",
+    "label": "letter",
+    "day": 95,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": true,
+    "after": "c10_trial"
+   }
+  ]
+ },
+ {
+  "id": "ch11",
+  "title": "Розділ 11. «Купальська ніч»",
+  "scenes": [
+   {
+    "id": "c11_festival",
+    "file": "ch11",
+    "label": "festival",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true
+   },
+   {
+    "id": "c11_barrow",
+    "file": "ch11",
+    "label": "barrow",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "c11_festival"
+   }
+  ]
+ },
+ {
+  "id": "ch12",
+  "title": "Розділ 12. «Ім'я вітру»",
+  "scenes": [
+   {
+    "id": "f_ascent",
+    "file": "ch12",
+    "label": "ascent",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "c11_barrow"
+   },
+   {
+    "id": "f_beregynia",
+    "file": "ch12",
+    "label": "beregynia",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "f_ascent"
+   },
+   {
+    "id": "f_yavir",
+    "file": "ch12",
+    "label": "yavir",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "f_beregynia"
+   },
+   {
+    "id": "f_choice",
+    "file": "ch12",
+    "label": "choice",
+    "day": 110,
+    "slot": 2,
+    "slot_cost": 0,
+    "mandatory": true,
+    "after": "f_yavir"
+   }
+  ]
+ },
+ {
+  "id": "free",
+  "title": "Вільний час",
+  "scenes": [
+   {
+    "id": "lesson_svity",
+    "file": "lessons",
+    "label": "svity",
+    "day": 3,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_pusty",
+    "file": "lessons",
+    "label": "pusty",
+    "day": 5,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_stan",
+    "file": "lessons",
+    "label": "stan",
+    "day": 9,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_rushai",
+    "file": "lessons",
+    "label": "rushai",
+    "day": 12,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_promin",
+    "file": "lessons",
+    "label": "promin",
+    "day": 18,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_khvylia",
+    "file": "lessons",
+    "label": "khvylia",
+    "day": 24,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_elements",
+    "file": "lessons",
+    "label": "elements",
+    "day": 34,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_tykho",
+    "file": "lessons",
+    "label": "tykho",
+    "day": 38,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson"
+   },
+   {
+    "id": "lesson_nazvy",
+    "file": "lessons",
+    "label": "nazvy",
+    "day": 75,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson",
+    "requires": "trust(\"mokryna\") >= 1 or done(\"c4_maze\")"
+   },
+   {
+    "id": "lesson_zghadai",
+    "file": "lessons",
+    "label": "zghadai",
+    "day": 90,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c9_well"
+   },
+   {
+    "id": "lesson_relearn",
+    "file": "lessons",
+    "label": "relearn",
+    "day": 20,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_lesson",
+    "requires": "flag(\"lost_word\")"
+   },
+   {
+    "id": "craft_pysankarstvo",
+    "file": "crafts",
+    "label": "learn_pysankarstvo",
+    "day": 3,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation"
+   },
+   {
+    "id": "craft_zillievarinnia",
+    "file": "crafts",
+    "label": "learn_zillievarinnia",
+    "day": 4,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation",
+    "requires": "trust(\"lukia\") >= 1"
+   },
+   {
+    "id": "craft_tkatstvo",
+    "file": "crafts",
+    "label": "learn_tkatstvo",
+    "day": 4,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation",
+    "requires": "trust(\"ruta\") >= 1"
+   },
+   {
+    "id": "craft_honcharstvo",
+    "file": "crafts",
+    "label": "learn_honcharstvo",
+    "day": 5,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation"
+   },
+   {
+    "id": "craft_kovalstvo",
+    "file": "crafts",
+    "label": "learn_kovalstvo",
+    "day": 6,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation",
+    "requires": "trust(\"hordii\") >= 1"
+   },
+   {
+    "id": "craft_rizbliarstvo",
+    "file": "crafts",
+    "label": "learn_rizbliarstvo",
+    "day": 48,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c5_village"
+   },
+   {
+    "id": "craft_vypikannia",
+    "file": "crafts",
+    "label": "learn_vypikannia",
+    "day": 3,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "after": "c1_orientation"
+   },
+   {
+    "id": "lavka_hub",
+    "file": "lavka",
+    "label": "hub",
+    "day": 16,
+    "slot": 0,
+    "slot_cost": 1,
+    "mandatory": false,
+    "repeat": true,
+    "after": "c3_kornii"
+   }
+  ]
+ }
+]

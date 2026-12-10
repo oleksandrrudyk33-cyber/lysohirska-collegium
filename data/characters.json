@@ -1,0 +1,107 @@
+{
+  "Охрім": {
+    "id": "ohrim"
+  },
+  "Герой": {
+    "id": "hero",
+    "display": "{hero}"
+  },
+  "Берегиня": {
+    "id": "beregynia"
+  },
+  "Лада": {
+    "id": "lada"
+  },
+  "Пилипко": {
+    "id": "pylypko"
+  },
+  "Рута": {
+    "id": "ruta"
+  },
+  "Гордій": {
+    "id": "hordii"
+  },
+  "Лукія": {
+    "id": "lukia"
+  },
+  "Лука": {
+    "id": "luka"
+  },
+  "Мокрина": {
+    "id": "mokryna",
+    "alias_if": [
+      {
+        "cond": "flag(\"mokryna_forgotten\")",
+        "name": "бібліотекарка"
+      }
+    ]
+  },
+  "Корній": {
+    "id": "kornii"
+  },
+  "Мартин": {
+    "id": "martyn"
+  },
+  "Явір": {
+    "id": "yavir",
+    "alias_if": [
+      {
+        "cond": "not flag(\"yavir_known\")",
+        "name": "Незнайомець"
+      }
+    ]
+  },
+  "Безіменний": {
+    "id": "nameless",
+    "display": "…",
+    "nameless": true
+  },
+  "Безіменна": {
+    "id": "nameless",
+    "display": "…",
+    "nameless": true
+  },
+  "Вода": {
+    "id": "voice_water"
+  },
+  "Голос води": {
+    "id": "voice_water"
+  },
+  "Голос попелу": {
+    "id": "voice_ash"
+  },
+  "Голос тиші": {
+    "id": "voice_silence"
+  },
+  "Голос": {
+    "id": "voice_unknown",
+    "display": "Голос без джерела"
+  },
+  "Стара верба": {
+    "id": "old_willow"
+  },
+  "Слухач": {
+    "id": "listener"
+  },
+  "Старший учень": {
+    "id": "senior"
+  },
+  "Школярі": {
+    "id": "crowd"
+  },
+  "Бабуся": {
+    "id": "babusia"
+  },
+  "Наталка": {
+    "id": "natalka"
+  },
+  "Гість": {
+    "id": "guest"
+  },
+  "Свирид": {
+    "id": "svyryd"
+  },
+  "Корчмар": {
+    "id": "innkeeper"
+  }
+}

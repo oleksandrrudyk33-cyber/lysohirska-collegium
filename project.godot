@@ -11,6 +11,12 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 
 GameState="*res://scripts/autoload/game_state.gd"
 Calendar="*res://scripts/autoload/calendar.gd"
+Economy="*res://scripts/autoload/economy.gd"
+Dialogue="*res://scripts/autoload/dialogue.gd"
+Story="*res://scripts/autoload/story.gd"
+Magic="*res://scripts/autoload/magic.gd"
+Social="*res://scripts/autoload/social.gd"
+Game="*res://scripts/autoload/game.gd"
 
 [display]
 
