@@ -1,0 +1,47 @@
+name: Publish web game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          cp -r /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
+      - name: Import, test and export
+        run: |
+          godot --headless --editor --import
+          godot --headless res://tests/test_main.tscn
+          godot --headless res://tests/test_ui.tscn
+          mkdir -p /tmp/game
+          godot --headless --export-release Web /tmp/game/index.html
+          test -s /tmp/game/index.wasm
+          test -s /tmp/game/index.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-game
+          path: /tmp/game
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/game
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: publish
