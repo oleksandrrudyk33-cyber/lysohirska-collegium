@@ -1,7 +1,6 @@
 extends Control
 ## Presentation only. Gameplay mutations go through the autoload API.
 const MINI_UI = preload("res://scripts/minigame_ui.gd")
-const COMPILER = preload("res://scripts/dialogue/dialogue_script.gd")
 const FRIEND_NAMES = {"ruta":"Рута", "hordii":"Гордій", "lukia":"Лукія", "pylypko":"Пилипко", "mokryna":"Мокрина"}
 const GOLD := Color("#e2bc78")
 const PAPER := Color("#f2e5c9")
