@@ -449,11 +449,3 @@ func drive(policy: Callable) -> int:
 			_:
 				break
 	return lines
-
-
-func _exit_tree() -> void:
-	# Release compiled dialogue resources before Godot unloads global script classes.
-	current = null
-	_scripts.clear()
-	_exprs.clear()
-	stack.clear()

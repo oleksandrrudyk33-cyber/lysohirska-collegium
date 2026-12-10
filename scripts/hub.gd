@@ -1,6 +1,8 @@
 extends Control
 ## Presentation only. Gameplay mutations go through the autoload API.
 const MINI_UI = preload("res://scripts/minigame_ui.gd")
+const COMPILER = preload("res://scripts/dialogue/dialogue_script.gd")
+const FRIEND_NAMES = {"ruta":"Рута", "hordii":"Гордій", "lukia":"Лукія", "pylypko":"Пилипко", "mokryna":"Мокрина"}
 const GOLD := Color("#e2bc78")
 const PAPER := Color("#f2e5c9")
 const SCENE_NAMES := {"p_frame":"Розповідь кобзаря", "p_well":"Колодязь", "p_gate":"Ворота Колегії", "p_sorting":"Ритуал розподілу", "p_word":"Перше Слово", "p_night":"Перша ніч"}
@@ -84,7 +86,7 @@ func _ready() -> void:
 	nav = VBoxContainer.new()
 	nav.custom_minimum_size.x = 188
 	hub_view.add_child(nav)
-	for title in ["Двір", "Календар", "Журнал", "Квести", "Інвентар", "Лавка", "Ремесла", "Збереження"]:
+	for title in ["Двір", "Календар", "Журнал", "Квести", "Інвентар", "Друзі", "Магія", "Лавка", "Ремесла", "Збереження"]:
 		_button(nav, title, _select.bind(title))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -300,6 +302,10 @@ func _render() -> void:
 				_label(page, "%s × %s" % [item, GameState.inventory[item]])
 				_button(page, "Продати", _sell.bind(str(item)), blocked != "")
 			_label(page, "Відомі Слова: " + ", ".join(PackedStringArray(GameState.known_words)))
+		"Друзі":
+			_friends(blocked != "")
+		"Магія":
+			_magic_page(blocked != "")
 		"Лавка":
 			_pawn_shop(blocked != "")
 		"Ремесла":
@@ -328,7 +334,59 @@ func _calendar() -> void:
 		_label(page, "Свято: " + str(holiday.get("name", holiday.get("id", ""))))
 	_label(page, "Ранок  ·  День  ·  Вечір")
 
+func _friends(blocked: bool) -> void:
+	for friend in GameState.FRIENDS:
+		var id := str(friend)
+		_label(page, "%s · Довіра %d/%d" % [FRIEND_NAMES.get(id, id), GameState.trust_of(id), GameState.TRUST_MAX], 21)
+		_button(page, "Провести час", _hang_out.bind(id), blocked or not Social.can_hang_out(id))
+		for item in GameState.inventory:
+			if int(GameState.inventory[item]) > 0:
+				_button(page, "Подарувати " + str(item), _gift.bind(id, str(item)), blocked)
+
+func _hang_out(id: String) -> void:
+	if not Social.hang_out(id):
+		_notify("Зараз зустріч недоступна.")
+
+func _gift(friend: String, item: String) -> void:
+	_notify("Довіра зросла." if Social.gift(friend, item) else "Цей подарунок не збільшив довіру або недоступний.")
+	_render()
+
+func _magic_page(blocked: bool) -> void:
+	_label(page, "Слова, знаки та стихії")
+	_label(page, "Саме Слово — %d згадка; повне закляття — %d згадки." % [Magic.costs.get("word", 1), Magic.costs.get("full", 3)])
+	var sign_choice := OptionButton.new()
+	sign_choice.add_item("Без знака")
+	sign_choice.set_item_metadata(0, "")
+	for sign in Magic.signs:
+		if GameState.flag("sign_" + str(sign)):
+			sign_choice.add_item(str(Magic.sign_names.get(sign, sign)))
+			sign_choice.set_item_metadata(sign_choice.item_count - 1, sign)
+	page.add_child(sign_choice)
+	var element_choice := OptionButton.new()
+	element_choice.add_item("Без стихії")
+	element_choice.set_item_metadata(0, "")
+	for element in Magic.elements:
+		if GameState.flag("element_" + str(element)):
+			element_choice.add_item(str(Magic.element_names.get(element, element)))
+			element_choice.set_item_metadata(element_choice.item_count - 1, element)
+	page.add_child(element_choice)
+	for word in GameState.known_words:
+		var data: Dictionary = Magic.words.get(word, {})
+		_button(page, str(data.get("name", word)), _cast.bind(str(word), sign_choice, element_choice), blocked)
+	if GameState.known_words.is_empty():
+		_label(page, "Ти ще не вивчив жодного Слова.")
+
+func _cast(word: String, sign_choice: OptionButton, element_choice: OptionButton) -> void:
+	var sign: String = str(sign_choice.get_item_metadata(sign_choice.selected))
+	var element: String = str(element_choice.get_item_metadata(element_choice.selected))
+	var result: Dictionary = Magic.cast(word, sign, element)
+	_notify(str(result.get("text", "")) if result.get("ok", false) else "Не вдалося: " + str(result.get("reason", "")))
+	_render()
+
 func _pawn_shop(blocked: bool) -> void:
+	if not Story.is_available("lavka_hub"):
+		_label(page, "Лавка відкриється після знайомства з Корнієм.")
+		return
 	_label(page, "Застава: %d талани за згадку. Відсотки: %d%% за сезон. Продаж застави через %d сезони." % [Economy.PAWN_TALAN_PER_MEMORY, int(Economy.INTEREST_PER_SEASON * 100), Economy.SELL_AFTER_SEASONS])
 	_label(page, "Борг: %d дрібок · 1 талан = 10 місячок = 100 дрібок" % Economy.total_debt_dribky())
 	var amount := SpinBox.new()
@@ -552,7 +610,12 @@ func _show_ending() -> void:
 	_button(page, "До заставки", _title_screen)
 
 func _epilogue() -> void:
-	Dialogue.start("res://data/dialogues/epilogue.dlg", "tavern", "epilogue")
+	var path := "res://data/dialogues/epilogue.dlg"
+	var preview: DialogueScript = Dialogue.script_for(path)
+	if preview.errors.is_empty() and preview.has_label("tavern"):
+		Dialogue.start(path, "tavern", "epilogue")
+	else:
+		_notify("Епілог недоступний.")
 
 func _credits() -> void:
 	_clear(page)

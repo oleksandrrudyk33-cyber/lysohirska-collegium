@@ -1,8 +1,6 @@
 name: Godot 4.3 checks
 on:
   pull_request:
-  push:
-    branches: ['ui/collegium-visual-layer']
 permissions:
   contents: read
 jobs:

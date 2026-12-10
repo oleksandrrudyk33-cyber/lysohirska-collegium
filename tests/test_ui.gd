@@ -48,7 +48,7 @@ func _run() -> void:
 	_check(GameState.house != "", "House was not assigned")
 	_check(GameState.syllable_count() >= 1, "First syllable was not collected")
 	_check(hub.hub_view.visible, "Hub did not return")
-	for tab in ["Календар", "Журнал", "Квести", "Інвентар", "Лавка", "Ремесла", "Збереження", "Двір"]:
+	for tab in ["Календар", "Журнал", "Квести", "Інвентар", "Друзі", "Магія", "Лавка", "Ремесла", "Збереження", "Двір"]:
 		hub._select(tab)
 		await get_tree().process_frame
 		_check(hub.page.get_child_count() > 0, "Empty page: " + tab)
