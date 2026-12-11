@@ -22,7 +22,7 @@ func _run() -> void:
 	_check(hub.started, "New game was not started")
 	_check(Story.blocking_scene() == "p_frame", "Opening scene was not offered")
 	_check(not Calendar.advance_slot(), "Mandatory scene did not block calendar")
-	for _i in 6:
+	for _i in 12:
 		var mandatory := Story.blocking_scene()
 		_check(mandatory != "", "Prologue scene missing")
 		if mandatory == "":
@@ -39,7 +39,13 @@ func _run() -> void:
 					Dialogue.advance()
 				Dialogue.Wait.CHOICE:
 					_check(hub.actions.get_child_count() > 0, "Choice not rendered")
-					Dialogue.choose(0)
+					var choice := 0
+					for option in hub.actions.get_children():
+						if option is Button and option.text.contains("була дівчина"):
+							choice = option.get_index()
+					Dialogue.choose(choice)
+				Dialogue.Wait.MINIGAME:
+					Dialogue.submit_minigame(true, 1.0)
 				Dialogue.Wait.NAME:
 					hub._submit_name("Олександр")
 				_:
@@ -66,7 +72,7 @@ func _run() -> void:
 		mini.queue_free()
 		await get_tree().process_frame
 	_check(Economy.crafts.size() == 7, "All seven workshops must be loaded")
-	GameState.set_flag("hero_female")
+	_check(GameState.flag("hero_female"), "Female choice did not persist")
 	hub._line({"id":"hero", "text":"Тут я."})
 	_check(hub.portrait.texture.region == hub.art.portrait("hero_female").region and hub.portrait.texture.atlas == hub.art.portrait("hero_female").atlas, "Incorrect heroine portrait")
 	hub._select("Квести")
