@@ -10,6 +10,7 @@ var sequence_label: Label
 var elapsed := 0.0
 var running := false
 var sent := false
+var bell_player: AudioStreamPlayer
 var lane_labels: Array[Label] = []
 
 func setup(name: String, params: Dictionary) -> void:
@@ -40,6 +41,8 @@ func setup(name: String, params: Dictionary) -> void:
 					sequence_label = _label(" → ".join(order))
 					_button(self, "Почати", _lantern_start)
 				"bells":
+					bell_player = AudioStreamPlayer.new()
+					add_child(bell_player)
 					feedback.text = "Послухай ритм дзвонів. Обери той, що відрізняється."
 					var bells := game as BellListener
 					board = GridContainer.new()
@@ -78,12 +81,13 @@ func _maze() -> void:
 	var maze := game as ThreadMaze
 	_clear(board)
 	board.columns = maze.cols
-	feedback.text = "Дзвінки: %d/%d · Обери сусідню клітинку." % [maze.alarms, maze.max_alarms]
+	feedback.text = "Дзвінки: %d/%d · Обери сусідню клітинку. ⇥ — вихід." % [maze.alarms, maze.max_alarms]
 	for y in maze.rows:
 		for x in maze.cols:
 			var p := Vector2i(x, y)
-			var value := "Я" if p == maze.pos else ("ВИХІД" if p == maze.goal else ("!" if maze.bells.has(p) else "·"))
-			_button(board, value, _move.bind(p), not maze.neighbors(maze.pos).has(p))
+			var value := "Я" if p == maze.pos else ("⇥" if p == maze.goal else ("!" if maze.bells.has(p) else "·"))
+			var cell := _button(board, value, _move.bind(p), not maze.neighbors(maze.pos).has(p))
+			cell.custom_minimum_size = Vector2(44, 44)
 
 func _move(p: Vector2i) -> void:
 	var maze := game as ThreadMaze
@@ -96,12 +100,12 @@ func _lantern_start() -> void:
 		return
 	sequence_label.hide()
 	board = GridContainer.new()
-	board.columns = 4
+	board.columns = 2
 	add_child(board)
 	var puzzle := game as LanternPuzzle
 	for i in puzzle.sequence.size():
 		_button(board, "Ліхтар %d" % (i + 1), _light.bind(i))
-	feedback.text = "Запали ліхтарі в почутому порядку."
+	feedback.text = "Запали ліхтарі у показаному порядку."
 
 func _light(i: int) -> void:
 	var puzzle := game as LanternPuzzle
@@ -112,7 +116,29 @@ func _light(i: int) -> void:
 func _listen(i: int) -> void:
 	var bells := game as BellListener
 	var pattern: String = bells.listen(i)
+	bell_player.stop()
+	bell_player.stream = _bell_phrase(pattern)
+	bell_player.play()
 	feedback.text = "Дзвін %d: %s" % [i + 1, pattern.replace("x", "● ").replace(".", "○ ")]
+
+func _bell_phrase(pattern: String) -> AudioStreamWAV:
+	const RATE := 16000
+	const STEP := 7200
+	var pcm := PackedByteArray()
+	pcm.resize(pattern.length() * STEP * 2)
+	for beat in pattern.length():
+		if pattern[beat] != "x":
+			continue
+		for sample in STEP:
+			var t := float(sample) / RATE
+			var envelope := minf(1.0, t * 120.0) * exp(-9.0 * t) * minf(1.0, (STEP - sample) / 200.0)
+			var tone := sin(TAU * 660.0 * t) + 0.35 * sin(TAU * 1560.0 * t)
+			pcm.encode_s16((beat * STEP + sample) * 2, roundi(tone * envelope * 9000.0))
+	var stream := AudioStreamWAV.new()
+	stream.mix_rate = RATE
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.data = pcm
+	return stream
 
 func _pick(i: int) -> void:
 	var bells := game as BellListener
