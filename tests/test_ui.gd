@@ -65,6 +65,23 @@ func _run() -> void:
 		_check(mini.get_child_count() > 0, "Minigame interface failed: " + m)
 		mini.queue_free()
 		await get_tree().process_frame
+	_check(Economy.crafts.size() == 7, "All seven workshops must be loaded")
+	GameState.set_flag("hero_female")
+	hub._line({"id":"hero", "text":"Тут я."})
+	_check(hub.portrait.texture.region == hub.art.portrait("hero_female").region and hub.portrait.texture.atlas == hub.art.portrait("hero_female").atlas, "Incorrect heroine portrait")
+	hub._select("Квести")
+	var order_button = null
+	for child in hub.page.get_children():
+		if child is Button and child.text.begins_with(Economy.crafts["vypikannia"].display_name):
+			order_button = child
+	_check(order_button != null and not order_button.disabled, "Baking order unavailable")
+	if order_button != null and not order_button.disabled:
+		var balance := GameState.dribky
+		order_button.pressed.emit()
+		var kitchen = hub.page.get_child(-1)
+		for ingredient in kitchen.recipe.duplicate():
+			kitchen._select(ingredient)
+		_check(GameState.dribky > balance and GameState.counter("orders_vypikannia") == 1, "Completed order failed to pay")
 	for id in Economy.crafts:
 		var workshop = load("res://scripts/craft_workshop.gd").new()
 		add_child(workshop)

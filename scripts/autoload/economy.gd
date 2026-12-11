@@ -38,14 +38,10 @@ func _ready() -> void:
 
 func _load_crafts() -> void:
 	crafts = {}
-	var dir := DirAccess.open("res://data/crafts")
-	if dir == null:
-		return
-	for file in dir.get_files():
-		if file.ends_with(".tres"):
-			var res: Resource = load("res://data/crafts/" + file)
-			if res is Craft:
-				crafts[res.id] = res
+	for id in CRAFT_ITEMS:
+		var craft := load("res://data/crafts/%s.tres" % id) as Craft
+		if craft != null:
+			crafts[craft.id] = craft
 
 
 func reset() -> void:
@@ -190,6 +186,8 @@ func sell_item(item: String) -> bool:
 	if int(GameState.inventory.get(item, 0)) < 1:
 		return false
 	GameState.inventory[item] -= 1
+	if int(GameState.inventory[item]) == 0:
+		GameState.inventory.erase(item)
 	GameState.add_money(150)
 	return true
 

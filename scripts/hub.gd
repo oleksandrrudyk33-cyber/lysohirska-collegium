@@ -332,6 +332,7 @@ func _render() -> void:
 			for entry in GameState.journal:
 				_label(page, "• " + str(entry))
 		"Квести":
+			_orders(blocked != "")
 			for id in Story.quests:
 				var q: Dictionary = Story.quests[id]
 				var state: String = Story.quest_state(id)
@@ -351,11 +352,7 @@ func _render() -> void:
 		"Лавка":
 			_pawn_shop(blocked != "")
 		"Ремесла":
-			for id in Economy.crafts:
-				if GameState.craft_level(str(id)) > 0:
-					var craft: Craft = Economy.crafts[id]
-					_button(page, "%s · рівень %d" % [craft.display_name, GameState.craft_level(str(id))], _craft_preview.bind(str(id)), blocked != "")
-			_label(page, "Ремесла відкриваються під час навчання.")
+			_orders(blocked != "")
 			_button(page, "Тренувати знаки", _practice_sign, blocked != "")
 		"Збереження":
 			_button(page, "Зберегти у слот 1", _save)
@@ -476,11 +473,22 @@ func _sleep() -> void:
 	Calendar.sleep()
 	_render()
 
+const WORKSHOP_ART := {"pysankarstvo":"workshop_wax", "honcharstvo":"workshop_clay", "rizbliarstvo":"workshop_carving", "kovalstvo":"forge", "zillievarinnia":"workshop_herbs", "tkatstvo":"workshop_loom", "vypikannia":"kitchen_oven"}
+
+func _orders(blocked: bool) -> void:
+	_label(page, "Замовлення майстрів", 23)
+	_label(page, "Обери виріб і виконай роботу. Оплата залежить від якості. Одне замовлення займає один слот.", 16)
+	for id in Economy.crafts:
+		var craft: Craft = Economy.crafts[id]
+		var level := maxi(1, GameState.craft_level(id))
+		var count := GameState.counter("orders_" + str(id))
+		_button(page, "%s · %s · від %d др. · виконано %d" % [craft.display_name, craft.product, roundi(craft.income_dribky(level) * 0.5), count], _craft_preview.bind(id), blocked)
+
 func _craft_preview(id: String) -> void:
 	var craft: Craft = Economy.crafts[id]
 	_clear(page)
 	_label(page, craft.display_name, 32)
-	_label(page, craft.minigame, 22)
+	_illustration(page, WORKSHOP_ART[id], 124)
 	_label(page, "Наставник: " + craft.mentor + " · Виріб: " + craft.product)
 	var workshop = load("res://scripts/craft_workshop.gd").new()
 	page.add_child(workshop)
@@ -494,6 +502,8 @@ func _work(id: String, quality: float = 1.0) -> void:
 	var result: Dictionary = Economy.work(id, quality)
 	if result.get("ok", false):
 		_play(ui_player, "sfx", "ui_success")
+		GameState.add_counter("orders_" + id, 1)
+		GameState.add_journal("Замовлення виконано: %s (+%d др.)" % [Economy.crafts[id].product, result["earned"]])
 		_notify("Зароблено %d дрібок · рівень %d" % [result["earned"], result["level"]])
 		Calendar.advance_slot()
 	_render()
@@ -549,7 +559,7 @@ func _scene_finished(id: String) -> void:
 func _line(line: Dictionary) -> void:
 	_clear(actions)
 	speaker.text = "ОПОВІДЬ" if line.get("narration", false) else str(line.get("name", line.get("who", "")))
-	portrait.texture = art.portrait(str(line.get("id", ""))) if not line.get("narration", false) else null
+	portrait.texture = art.portrait(_portrait_id(str(line.get("id", "")))) if not line.get("narration", false) else null
 	portrait.visible = portrait.texture != null
 	dialogue_text.text = str(line.get("text", ""))
 	var note: String = str(line.get("note", ""))
@@ -566,8 +576,14 @@ func _choices(options: Array) -> void:
 
 const SUGGESTED_NAMES := ["Мирон", "Оляна", "Тарас", "Соломія", "Захар", "Яринка"]
 
+func _portrait_id(id: String) -> String:
+	return "hero_female" if id == "hero" and GameState.flag("hero_female") else id
+
 func _name_request() -> void:
 	_clear(actions)
+	portrait.texture = art.portrait(_portrait_id("hero"))
+	portrait.show()
+	speaker.text = "Твоє ім’я"
 	_label(actions, "Як тебе звати?")
 	var field := LineEdit.new()
 	field.placeholder_text = "Ім'я героя"

@@ -139,14 +139,14 @@ func _rhythm_start() -> void:
 		lane.add_child(label)
 		lane_labels.append(label)
 		_button(lane, "Удар %d" % (i + 1), _hit.bind(i))
-	elapsed = 0.0
+	elapsed = -1.5
 	running = true
 
 func _process(delta: float) -> void:
 	if not running or sent:
 		return
 	var rhythm := game as RhythmGame
-	elapsed += delta
+	elapsed += delta * 0.5
 	rhythm.update(elapsed)
 	if _check():
 		return
@@ -158,10 +158,10 @@ func _process(delta: float) -> void:
 		var value := "—"
 		if distance <= RhythmGame.WINDOW_GOOD and distance >= -RhythmGame.WINDOW_GOOD:
 			value = "● ЗАРАЗ"
-		elif distance < 2.0:
-			value = "%0.1f с\n↓" % distance
+		elif distance < 1.5:
+			value = "%0.1f с\n↓" % (distance * 2.0)
 		lane_labels[i].text = value
-	feedback.text = "Ритм · серія %d · точність %d%%" % [rhythm.combo, int(rhythm.accuracy() * 100)]
+	feedback.text = "Приготуйся · %d" % ceili(-elapsed * 2.0) if elapsed < 0 else "Ритм · серія %d · точність %d%%" % [rhythm.combo, int(rhythm.accuracy() * 100)]
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if running and event is InputEventKey and event.pressed and not event.echo:
