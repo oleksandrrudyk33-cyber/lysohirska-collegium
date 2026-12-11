@@ -23,7 +23,7 @@ with webdriver.Chrome(options=options) as browser:
         browser.get(f"http://127.0.0.1:{server.server_port}")
         wait = WebDriverWait(browser, 75)
         wait.until(lambda d: d.execute_script(
-            "return document.querySelector('canvas') && getComputedStyle(document.querySelector('#status')).visibility === 'hidden'"))
+            "return document.querySelector('canvas') && !document.querySelector('#status')"))
         def frame_rendered(driver):
             path = output / f"title-{width}.png"
             driver.save_screenshot(str(path))
