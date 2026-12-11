@@ -35,7 +35,8 @@ func _load_spells() -> void:
 	var dir := DirAccess.open("res://data/spells")
 	if dir == null:
 		return
-	for file in dir.get_files():
+	for entry in dir.get_files():
+		var file := entry.trim_suffix(".remap")
 		if file.ends_with(".tres"):
 			var s: Resource = load("res://data/spells/" + file)
 			if s is Spell:

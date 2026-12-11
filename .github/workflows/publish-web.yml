@@ -25,6 +25,8 @@ jobs:
           godot --headless --export-release Web /tmp/game/index.html
           test -s /tmp/game/index.wasm
           test -s /tmp/game/index.pck
+          cd /tmp/game
+          timeout 120 godot --headless --main-pack index.pck res://tests/test_ui.tscn
       - uses: actions/upload-artifact@v4
         with:
           name: web-game
