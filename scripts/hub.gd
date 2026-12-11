@@ -25,7 +25,16 @@ var speaker: Label
 var dialogue_text: Label
 var actions: VBoxContainer
 var dialog_view: VBoxContainer
-var hub_view: HBoxContainer
+var hub_view: BoxContainer
+var top: BoxContainer
+var dialogue_body: BoxContainer
+var art_column: BoxContainer
+var nav_scroll: ScrollContainer
+var section_picker: OptionButton
+var page_scroll: ScrollContainer
+var calendar_grid: GridContainer
+var outer_margin: MarginContainer
+var inner_margin: MarginContainer
 var nav: VBoxContainer
 var tab := "Двір"
 var started := false
@@ -51,6 +60,7 @@ func _ready() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var margin := MarginContainer.new()
+	outer_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 22)
@@ -58,7 +68,7 @@ func _ready() -> void:
 	var shell := VBoxContainer.new()
 	shell.add_theme_constant_override("separation", 10)
 	margin.add_child(shell)
-	var top := HBoxContainer.new()
+	top = BoxContainer.new()
 	shell.add_child(top)
 	var brand := _label(top, "ЛИСОГІРСЬКА КОЛЕГІЯ", 25)
 	brand.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -79,21 +89,34 @@ func _ready() -> void:
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_child(panel)
 	var frame := MarginContainer.new()
+	inner_margin = frame
 	for side in ["left", "right", "top", "bottom"]:
 		frame.add_theme_constant_override("margin_" + side, 18)
 	panel.add_child(frame)
 	var stack := Control.new()
 	frame.add_child(stack)
-	hub_view = HBoxContainer.new()
+	hub_view = BoxContainer.new()
 	hub_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hub_view.add_theme_constant_override("separation", 24)
 	stack.add_child(hub_view)
 	nav = VBoxContainer.new()
 	nav.custom_minimum_size.x = 188
-	hub_view.add_child(nav)
+	nav_scroll = ScrollContainer.new()
+	nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	nav_scroll.custom_minimum_size.x = 208
+	hub_view.add_child(nav_scroll)
+	nav_scroll.add_child(nav)
+	section_picker = OptionButton.new()
+	section_picker.custom_minimum_size.y = 44
+	hub_view.add_child(section_picker)
+	section_picker.item_selected.connect(func(index: int): _select(section_picker.get_item_text(index)))
+	nav.visibility_changed.connect(_layout)
 	for title in ["Двір", "Календар", "Журнал", "Квести", "Інвентар", "Друзі", "Магія", "Лавка", "Ремесла", "Збереження"]:
 		_button(nav, title, _select.bind(title))
+		section_picker.add_item(title)
 	var scroll := ScrollContainer.new()
+	page_scroll = scroll
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hub_view.add_child(scroll)
@@ -105,11 +128,12 @@ func _ready() -> void:
 	dialog_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog_view.add_theme_constant_override("separation", 12)
 	stack.add_child(dialog_view)
-	var dialogue_body := HBoxContainer.new()
+	dialogue_body = BoxContainer.new()
 	dialogue_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dialogue_body.add_theme_constant_override("separation", 22)
 	dialog_view.add_child(dialogue_body)
-	var art_column := VBoxContainer.new()
+	art_column = BoxContainer.new()
+	art_column.vertical = true
 	art_column.custom_minimum_size.x = 390
 	art_column.add_theme_constant_override("separation", 10)
 	dialogue_body.add_child(art_column)
@@ -128,6 +152,7 @@ func _ready() -> void:
 	art_column.add_child(portrait)
 	portrait.hide()
 	var text_column := VBoxContainer.new()
+	text_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_column.add_theme_constant_override("separation", 10)
 	dialogue_body.add_child(text_column)
@@ -175,6 +200,29 @@ func _ready() -> void:
 	Economy.loan_changed.connect(_refresh_status)
 	_refresh_status()
 	_title_screen()
+	resized.connect(_layout)
+	_layout()
+
+func _layout() -> void:
+	if not is_instance_valid(portrait):
+		return
+	var narrow := size.x < 720
+	top.vertical = narrow
+	hub_view.vertical = narrow
+	nav_scroll.visible = nav.visible and not narrow
+	section_picker.visible = nav.visible and narrow
+	dialogue_body.vertical = narrow
+	art_column.vertical = not narrow
+	art_column.custom_minimum_size.x = 0 if narrow else 390
+	scene_art.custom_minimum_size = Vector2(0, 115) if narrow else Vector2(390, 218)
+	scene_art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	portrait.custom_minimum_size = Vector2(90, 100) if narrow else Vector2(0, 166)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF
+	for side in ["top", "bottom", "left", "right"]:
+		outer_margin.add_theme_constant_override("margin_" + side, 8 if narrow else 22)
+		inner_margin.add_theme_constant_override("margin_" + side, 8 if narrow else 18)
+	if is_instance_valid(calendar_grid):
+		calendar_grid.columns = 5 if narrow else 10
 
 func _make_theme() -> Theme:
 	var t := Theme.new()
@@ -213,6 +261,7 @@ func _label(parent: Node, value: String, font_size := 19) -> Label:
 func _button(parent: Node, title: String, callback: Callable, disabled := false) -> Button:
 	var b := Button.new()
 	b.text = title
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size.y = 44
 	b.disabled = disabled
 	b.pressed.connect(_ui_click)
@@ -275,12 +324,17 @@ func _start_hub() -> void:
 	credits_requested = false
 	event_slot = ""
 	tab = "Двір"
+	section_picker.select(0)
 	nav.show()
 	_refresh_status()
 	_render()
 
 func _select(value: String) -> void:
 	tab = value
+	for i in section_picker.item_count:
+		if section_picker.get_item_text(i) == tab:
+			section_picker.select(i)
+	page_scroll.scroll_vertical = 0
 	_render()
 
 func _render() -> void:
@@ -362,7 +416,8 @@ func _render() -> void:
 func _calendar() -> void:
 	_label(page, "%s · день %d із %d · %s" % [Calendar.season_name(), Calendar.day, Calendar.total_days, Calendar.slot_name()])
 	var grid := GridContainer.new()
-	grid.columns = 10
+	calendar_grid = grid
+	grid.columns = 5 if size.x < 720 else 10
 	page.add_child(grid)
 	for d in range(1, Calendar.total_days + 1):
 		var l := _label(grid, str(d), 16)

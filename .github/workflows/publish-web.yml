@@ -34,8 +34,25 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/game
-  deploy:
+  browser:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-game
+          path: build/web
+      - run: python -m pip install selenium pillow
+      - run: python tests/web_layout.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-screens
+          path: build/screens
+  deploy:
+    needs: browser
     runs-on: ubuntu-latest
     permissions:
       pages: write

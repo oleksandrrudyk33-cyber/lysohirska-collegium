@@ -17,8 +17,12 @@ func _run() -> void:
 	_check(not hub.started, "Title screen did not open")
 	_check(hub.bg.texture != null, "Title artwork missing")
 	_check(hub.music_player.stream != null, "Title music missing")
+	hub.size = Vector2(390, 780)
+	hub._layout()
+	_check(hub.dialogue_body.vertical and not hub.art_column.vertical, "Portrait layout did not stack the dialogue")
 	_assets(hub.art)
 	hub._new_game()
+	_check(hub.section_picker.visible and not hub.nav_scroll.visible, "Mobile section navigation unavailable")
 	_check(hub.started, "New game was not started")
 	_check(Story.blocking_scene() == "p_frame", "Opening scene was not offered")
 	_check(not Calendar.advance_slot(), "Mandatory scene did not block calendar")
@@ -96,6 +100,9 @@ func _run() -> void:
 		_check(workshop.get_child_count() > 2, "Craft UI not built: " + str(id))
 		workshop.queue_free()
 		await get_tree().process_frame
+	hub.size = Vector2(1152, 648)
+	hub._layout()
+	_check(not hub.dialogue_body.vertical and hub.nav_scroll.visible, "Wide layout failed to restore")
 	for player in [hub.music_player, hub.sfx_player, hub.ui_player]:
 		player.stop()
 		player.stream = null
