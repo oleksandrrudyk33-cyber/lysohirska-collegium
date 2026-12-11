@@ -167,8 +167,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if running and event is InputEventKey and event.pressed and not event.echo:
 		var lane: int = event.keycode - KEY_1
 		if lane >= 0 and lane < lane_labels.size():
-			_hit(lane)
+			# The last note can synchronously remove this control from the tree.
 			get_viewport().set_input_as_handled()
+			_hit(lane)
 
 func _hit(lane: int) -> void:
 	if running and not sent:

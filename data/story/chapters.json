@@ -1175,7 +1175,7 @@
     "slot_cost": 1,
     "mandatory": false,
     "after": "q_flute_1",
-    "requires": "craft(\"rizbliarstvo\") >= 2 and flag(\"flute_promised\")"
+    "requires": "craft(\"rizbliarstvo\") >= 2"
    },
    {
     "id": "q_flute_3",

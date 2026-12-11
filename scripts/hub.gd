@@ -24,6 +24,8 @@ var sfx_player: AudioStreamPlayer
 var speaker: Label
 var dialogue_text: Label
 var actions: VBoxContainer
+var action_scroll: ScrollContainer
+var next_portrait := ""
 var dialog_view: VBoxContainer
 var hub_view: HBoxContainer
 var nav: VBoxContainer
@@ -139,7 +141,7 @@ func _ready() -> void:
 	text_column.add_child(text_scroll)
 	dialogue_text = _label(text_scroll, "", 22)
 	dialogue_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var action_scroll := ScrollContainer.new()
+	action_scroll = ScrollContainer.new()
 	action_scroll.custom_minimum_size.y = 170
 	action_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	action_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -541,6 +543,7 @@ func _save() -> void:
 	_render()
 
 func _scene_started(id: String) -> void:
+	next_portrait = ""
 	hub_view.hide()
 	dialog_view.show()
 	location.text = "ІСТОРІЯ  /  " + _scene_title(id)
@@ -559,7 +562,11 @@ func _scene_finished(id: String) -> void:
 func _line(line: Dictionary) -> void:
 	_clear(actions)
 	speaker.text = "ОПОВІДЬ" if line.get("narration", false) else str(line.get("name", line.get("who", "")))
-	portrait.texture = art.portrait(_portrait_id(str(line.get("id", "")))) if not line.get("narration", false) else null
+	var is_narration: bool = line.get("narration", false)
+	var portrait_id: String = next_portrait if not next_portrait.is_empty() else str(line.get("id", ""))
+	portrait.texture = art.portrait(_portrait_id(portrait_id)) if not is_narration else null
+	if not is_narration:
+		next_portrait = ""
 	portrait.visible = portrait.texture != null
 	dialogue_text.text = str(line.get("text", ""))
 	var note: String = str(line.get("note", ""))
@@ -581,36 +588,49 @@ func _portrait_id(id: String) -> String:
 
 func _name_request() -> void:
 	_clear(actions)
+	action_scroll.scroll_vertical = 0
 	portrait.texture = art.portrait(_portrait_id("hero"))
-	portrait.show()
+	portrait.visible = portrait.texture != null
 	speaker.text = "Твоє ім’я"
-	_label(actions, "Як тебе звати?")
+	dialogue_text.text = "Обери ім’я або введи своє."
+	var names := GridContainer.new()
+	names.columns = 4
+	actions.add_child(names)
+	for n in SUGGESTED_NAMES:
+		var choice := _button(names, n, _submit_name.bind(n))
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(names, "Своє ім’я", _custom_name_request).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func _custom_name_request() -> void:
+	_clear(actions)
+	action_scroll.scroll_vertical = 0
+	dialogue_text.text = "Введи ім’я та підтвердь. Можна повернутися до готових варіантів."
 	var field := LineEdit.new()
-	field.placeholder_text = "Ім'я героя"
+	field.placeholder_text = "Твоє ім’я"
 	field.max_length = 40
 	field.virtual_keyboard_enabled = true
 	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
-	field.custom_minimum_size.y = 52
+	field.custom_minimum_size.y = 44
 	actions.add_child(field)
 	field.text_submitted.connect(_submit_name)
-	field.focus_entered.connect(func():
-		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-			DisplayServer.virtual_keyboard_show(field.text))
-	_button(actions, "Підтвердити", func(): _submit_name(field.text))
-	# Запасні шляхи для планшета/телефона, де екранна клавіатура не з'являється.
+	var controls := GridContainer.new()
+	controls.columns = 4
+	actions.add_child(controls)
+	for button in [
+		_button(controls, "Підтвердити", func(): _submit_name(field.text)),
+		_button(controls, "← Список імен", _name_request),
+		_button(controls, "Мандрівник", _submit_name.bind("Мандрівник")),
+	]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Browser prompt remains an explicit fallback for touch devices.
 	if OS.has_feature("web"):
-		_button(actions, "Ввести через вікно браузера", func():
+		var browser_input := _button(controls, "У браузері", func():
 			var typed = JavaScriptBridge.eval("window.prompt('Як тебе звати?', '')", true)
 			if typed != null and str(typed).strip_edges() != "":
 				field.text = str(typed).strip_edges()
 				_submit_name(field.text))
-	_label(actions, "Або обери ім'я:", 16)
-	var row := HFlowContainer.new()
-	actions.add_child(row)
-	for n in SUGGESTED_NAMES:
-		_button(row, n, _submit_name.bind(n))
-	_button(actions, "Лишити «Мандрівник»", _submit_name.bind("Мандрівник"))
-	if not OS.has_feature("web") or not DisplayServer.is_touchscreen_available():
+		browser_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not DisplayServer.is_touchscreen_available():
 		field.grab_focus()
 
 func _submit_name(value: String) -> void:
@@ -632,6 +652,8 @@ func _minigame(name: String, params: Dictionary) -> void:
 
 func _cue(name: String, args: String) -> void:
 	match name:
+		"portrait":
+			next_portrait = args
 		"bg":
 			_show_art(args)
 			location.text = "ІСТОРІЯ  /  " + art.location_name(args)
