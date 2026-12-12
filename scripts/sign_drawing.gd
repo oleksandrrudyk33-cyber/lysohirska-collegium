@@ -16,6 +16,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	result = Label.new()
 	result.position = Vector2(12, 6)
+	result.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	result.offset_left = 12
+	result.offset_right = -8
+	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	result.text = "Намалюй знак: " + display_name
 	add_child(result)
@@ -71,7 +75,7 @@ func _end() -> void:
 	var recognized: Dictionary = SignRecognizer.recognize(points)
 	confidence = float(recognized["score"])
 	matched = str(recognized["name"]) == display_name
-	result.text = "%s · %d%%. Можеш перемалювати або підтвердити." % [str(recognized["name"]) if recognized["name"] != "" else "Не розпізнано", int(confidence * 100)]
+	result.text = "%s · %d%%. Повтори або підтвердь." % [str(recognized["name"]) if recognized["name"] != "" else "Не розпізнано", int(confidence * 100)]
 	submit.disabled = false
 	queue_redraw()
 
@@ -86,5 +90,16 @@ func _submit() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0, 32, size.x, 158), Color("#222e38"))
 	draw_rect(Rect2(0, 32, size.x, 158), Color("#7c6b50"), false, 1.0)
+	var guide := PackedVector2Array()
+	var center := Vector2(size.x * 0.5, 111)
+	var radius := minf(size.x * 0.35, 58.0)
+	for i in 65:
+		var t := float(i) / 64.0
+		match expected:
+			"kolo": guide.append(center + Vector2(cos(t * TAU), sin(t * TAU)) * radius)
+			"promin": guide.append(center + Vector2(lerpf(-radius, radius, t), lerpf(radius, -radius, t)))
+			"khvylia": guide.append(center + Vector2(lerpf(-radius * 1.4, radius * 1.4, t), sin(t * TAU) * 27.0))
+	if guide.size() > 1:
+		draw_polyline(guide, Color(0.7, 0.75, 0.73, 0.25), 2.0, true)
 	if points.size() > 1:
 		draw_polyline(points, Color("#e2bc78"), 4.0, true)

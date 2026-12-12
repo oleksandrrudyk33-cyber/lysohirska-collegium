@@ -73,6 +73,19 @@ func _run() -> void:
 		mini.setup(m, {})
 		await get_tree().process_frame
 		_check(mini.get_child_count() > 0, "Minigame interface failed: " + m)
+		if m == "rhythm":
+			mini._start_speed(0.32)
+			_check(mini.lane_buttons.size() == 3 and mini.lane_meters.size() == 3, "Rhythm controls missing")
+			var note: Dictionary = mini.game.notes[0]
+			mini.elapsed = float(note["t"])
+			mini._process(0.0)
+			_check(mini.lane_labels[int(note["lane"])].text.contains("ЗАРАЗ"), "Rhythm target cue missing")
+			mini._hit(int(note["lane"]))
+			_check(note["state"] == "perfect", "Slow rhythm did not score a correct hit")
+			mini.bell_player.stop()
+			mini.bell_player.stream = null
+			mini.running = false
+			await get_tree().create_timer(0.3).timeout
 		mini.queue_free()
 		await get_tree().process_frame
 	_check(Economy.crafts.size() == 7, "All seven workshops must be loaded")

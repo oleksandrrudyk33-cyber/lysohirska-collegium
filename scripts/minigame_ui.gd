@@ -12,6 +12,13 @@ var running := false
 var sent := false
 var bell_player: AudioStreamPlayer
 var lane_labels: Array[Label] = []
+var lane_meters: Array[ProgressBar] = []
+var lane_buttons: Array[Button] = []
+var rhythm_speed := 0.5
+var rhythm_start_buttons: Array[Button] = []
+var stop_button: Button
+var last_grade := ""
+var rhythm_tones: Array[AudioStreamWAV] = []
 
 func setup(name: String, params: Dictionary) -> void:
 	kind = name
@@ -53,8 +60,11 @@ func setup(name: String, params: Dictionary) -> void:
 						_button(board, "Обрати %d" % (i + 1), _pick.bind(i))
 				"rhythm":
 					feedback.text = "Натискай доріжку, коли нота досягне позначки. Клавіші 1/2/3 або кнопки."
-					_button(self, "Почати ритм", _rhythm_start)
-	_button(self, "Припинити спробу", func(): _complete(false, 0.0))
+					rhythm_start_buttons.append(_button(self, "Почати ритм", _start_speed.bind(0.5)))
+					rhythm_start_buttons.append(_button(self, "Повільний режим", _start_speed.bind(0.32)))
+					bell_player = AudioStreamPlayer.new()
+					add_child(bell_player)
+	stop_button = _button(self, "Припинити спробу", func(): _complete(false, 0.0))
 
 func _label(value: String) -> Label:
 	var l := Label.new()
@@ -121,7 +131,7 @@ func _listen(i: int) -> void:
 	bell_player.play()
 	feedback.text = "Дзвін %d: %s" % [i + 1, pattern.replace("x", "● ").replace(".", "○ ")]
 
-func _bell_phrase(pattern: String) -> AudioStreamWAV:
+func _bell_phrase(pattern: String, frequency: float = 660.0) -> AudioStreamWAV:
 	const RATE := 16000
 	const STEP := 7200
 	var pcm := PackedByteArray()
@@ -132,7 +142,7 @@ func _bell_phrase(pattern: String) -> AudioStreamWAV:
 		for sample in STEP:
 			var t := float(sample) / RATE
 			var envelope := minf(1.0, t * 120.0) * exp(-9.0 * t) * minf(1.0, (STEP - sample) / 200.0)
-			var tone := sin(TAU * 660.0 * t) + 0.35 * sin(TAU * 1560.0 * t)
+			var tone := sin(TAU * frequency * t) + 0.35 * sin(TAU * frequency * 2.36 * t)
 			pcm.encode_s16((beat * STEP + sample) * 2, roundi(tone * envelope * 9000.0))
 	var stream := AudioStreamWAV.new()
 	stream.mix_rate = RATE
@@ -146,33 +156,50 @@ func _pick(i: int) -> void:
 	feedback.text = "Помилки: %d/%d" % [bells.mistakes, bells.max_mistakes]
 	_check()
 
+func _start_speed(speed: float) -> void:
+	rhythm_speed = speed
+	_rhythm_start()
+
 func _rhythm_start() -> void:
 	if running or sent:
 		return
 	if not lane_labels.is_empty():
 		return
 	var rhythm := game as RhythmGame
+	for button in rhythm_start_buttons:
+		button.hide()
 	var row := HBoxContainer.new()
 	add_child(row)
+	move_child(stop_button, get_child_count() - 1)
 	for i in rhythm.lanes:
 		var lane := VBoxContainer.new()
 		lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(lane)
 		var label := Label.new()
-		label.custom_minimum_size = Vector2(80, 112)
+		label.custom_minimum_size = Vector2(76, 54)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		lane.add_child(label)
 		lane_labels.append(label)
-		_button(lane, "Удар %d" % (i + 1), _hit.bind(i))
-	elapsed = -1.5
+		var meter := ProgressBar.new()
+		meter.show_percentage = false
+		meter.custom_minimum_size.y = 18
+		meter.max_value = 1.0
+		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lane.add_child(meter)
+		lane_meters.append(meter)
+		var hit_button := _button(lane, "Удар %d" % (i + 1), _hit.bind(i))
+		hit_button.custom_minimum_size = Vector2(76, 60)
+		lane_buttons.append(hit_button)
+		rhythm_tones.append(_bell_phrase("x", 330.0 * pow(1.25, i)))
+	elapsed = -3.0 * rhythm_speed
 	running = true
 
 func _process(delta: float) -> void:
 	if not running or sent:
 		return
 	var rhythm := game as RhythmGame
-	elapsed += delta * 0.5
+	elapsed += delta * rhythm_speed
 	rhythm.update(elapsed)
 	if _check():
 		return
@@ -185,9 +212,13 @@ func _process(delta: float) -> void:
 		if distance <= RhythmGame.WINDOW_GOOD and distance >= -RhythmGame.WINDOW_GOOD:
 			value = "● ЗАРАЗ"
 		elif distance < 1.5:
-			value = "%0.1f с\n↓" % (distance * 2.0)
+			value = "%0.1f с\n↓" % (distance / rhythm_speed)
 		lane_labels[i].text = value
-	feedback.text = "Приготуйся · %d" % ceili(-elapsed * 2.0) if elapsed < 0 else "Ритм · серія %d · точність %d%%" % [rhythm.combo, int(rhythm.accuracy() * 100)]
+		var target := distance <= RhythmGame.WINDOW_GOOD and distance >= -RhythmGame.WINDOW_GOOD
+		lane_labels[i].modulate = Color("#f5d38c") if target else Color.WHITE
+		lane_meters[i].value = clampf(1.0 - distance / 1.5, 0.0, 1.0)
+		lane_buttons[i].modulate = Color("#b6e4b4") if target else Color.WHITE
+	feedback.text = "Приготуйся · %d" % ceili(-elapsed / rhythm_speed) if elapsed < 0 else "Ритм · серія %d · точність %d%%" % [rhythm.combo, int(rhythm.accuracy() * 100)] + (" · " + last_grade if last_grade != "" else "")
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if running and event is InputEventKey and event.pressed and not event.echo:
@@ -199,7 +230,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _hit(lane: int) -> void:
 	if running and not sent:
 		var rhythm := game as RhythmGame
-		rhythm.hit(elapsed, lane)
+		var grade := rhythm.hit(elapsed, lane)
+		last_grade = str({"perfect":"Чудово!", "good":"Влучно", "miss":"Промах"}.get(grade, grade))
+		if grade != "miss":
+			bell_player.stream = rhythm_tones[lane]
+			bell_player.play()
 		_check()
 
 func _check() -> bool:
