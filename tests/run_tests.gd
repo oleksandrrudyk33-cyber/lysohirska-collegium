@@ -15,6 +15,7 @@ func _run() -> void:
 	_test_dialogue_compile()
 	_test_story_refs()
 	_test_core()
+	_test_late_flute_quest()
 	_test_dialogue_features()
 	_test_minigames()
 	_test_bot_runs()
@@ -99,6 +100,34 @@ func _fresh() -> void:
 func _skip_prologue() -> void:
 	for id in ["p_frame", "p_well", "p_gate", "p_sorting", "p_word", "p_night"]:
 		GameState.done_scenes[id] = 1
+
+
+func _test_late_flute_quest() -> void:
+	_fresh()
+	# Arrange a returned player at the point when Ruta first asks about her flute.
+	Calendar.day = 36
+	Calendar.slot = Calendar.Slot.DAY
+	for id in Story.scenes:
+		var scene: Dictionary = Story.scenes[id]
+		if scene["mandatory"] and int(scene["day"]) < Calendar.day:
+			GameState.done_scenes[id] = scene["day"]
+	GameState.add_trust("ruta", 2)
+	var choose_first := func(_options: Array) -> int: return 0
+	ok(GameState.craft_level("rizbliarstvo") < 2, "До прохання Рути різьбярство ще не вивчено")
+	ok(Story.is_available("q_flute_1") and Story.begin("q_flute_1"), "Рута просить сопілку навіть без навички")
+	Dialogue.drive(choose_first)
+	ok(Story.quest_state("ruta_flute") == "active" and not GameState.flag("flute_promised"), "Без обіцянки квест залишається активним")
+	for _i in 4:
+		Economy.work("rizbliarstvo")
+		Calendar.advance_slot()
+	ok(not Story.is_available("q_flute_2"), "Виготовлення сопілки ще закрите на першому рівні")
+	Economy.work("rizbliarstvo")
+	Calendar.advance_slot()
+	ok(Story.is_available("q_flute_2") and Story.begin("q_flute_2"), "Після навчання можна виготовити сопілку без давньої обіцянки")
+	Dialogue.drive(choose_first)
+	ok(Story.is_available("q_flute_3") and Story.begin("q_flute_3"), "Нову сопілку можна віднести Руті")
+	Dialogue.drive(choose_first)
+	ok(Story.quest_state("ruta_flute") == "done", "Квест Рути завершено після пізнього навчання")
 
 
 func _test_core() -> void:

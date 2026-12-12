@@ -45,7 +45,7 @@ func setup(name: String, params: Dictionary) -> void:
 					var order := PackedStringArray()
 					for i in puzzle.sequence:
 						order.append(str(int(i) + 1))
-					sequence_label = _label(" → ".join(order))
+					sequence_label = _label(" · ".join(order))
 					_button(self, "Почати", _lantern_start)
 				"bells":
 					bell_player = AudioStreamPlayer.new()
@@ -91,11 +91,11 @@ func _maze() -> void:
 	var maze := game as ThreadMaze
 	_clear(board)
 	board.columns = maze.cols
-	feedback.text = "Дзвінки: %d/%d · Обери сусідню клітинку. ⇥ — вихід." % [maze.alarms, maze.max_alarms]
+	feedback.text = "Дзвінки: %d/%d · Обери сусідню клітинку. В — вихід." % [maze.alarms, maze.max_alarms]
 	for y in maze.rows:
 		for x in maze.cols:
 			var p := Vector2i(x, y)
-			var value := "Я" if p == maze.pos else ("⇥" if p == maze.goal else ("!" if maze.bells.has(p) else "·"))
+			var value := "Я" if p == maze.pos else ("В" if p == maze.goal else ("!" if maze.bells.has(p) else "·"))
 			var cell := _button(board, value, _move.bind(p), not maze.neighbors(maze.pos).has(p))
 			cell.custom_minimum_size = Vector2(44, 44)
 
@@ -224,8 +224,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if running and event is InputEventKey and event.pressed and not event.echo:
 		var lane: int = event.keycode - KEY_1
 		if lane >= 0 and lane < lane_labels.size():
-			_hit(lane)
+			# The last note can synchronously remove this control from the tree.
 			get_viewport().set_input_as_handled()
+			_hit(lane)
 
 func _hit(lane: int) -> void:
 	if running and not sent:
