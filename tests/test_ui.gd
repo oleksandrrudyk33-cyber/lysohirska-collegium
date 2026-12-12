@@ -92,6 +92,13 @@ func _run() -> void:
 		for ingredient in kitchen.recipe.duplicate():
 			kitchen._select(ingredient)
 		_check(GameState.dribky > balance and GameState.counter("orders_vypikannia") == 1, "Completed order failed to pay")
+	_check(Game.has_save(Game.AUTO_SLOT), "Automatic checkpoint missing")
+	var saved_money := GameState.dribky
+	var saved_day := Calendar.day
+	GameState.add_money(10)
+	_check(Game.load_game(Game.AUTO_SLOT), "Automatic checkpoint failed to load")
+	_check(GameState.dribky == saved_money and Calendar.day == saved_day, "Automatic checkpoint restored incorrect progress")
+	_check(not Game.restore({"version": 1}), "Malformed save accepted")
 	for id in Economy.crafts:
 		var workshop = load("res://scripts/craft_workshop.gd").new()
 		add_child(workshop)

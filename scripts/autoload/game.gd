@@ -7,6 +7,7 @@ signal loaded(slot: int)
 
 const SAVE_DIR := "user://saves/"
 const SAVE_VERSION := 1
+const AUTO_SLOT := 0
 
 
 func new_game() -> void:
@@ -33,6 +34,14 @@ func snapshot() -> Dictionary:
 func restore(data: Dictionary) -> bool:
 	if int(data.get("version", 0)) != SAVE_VERSION:
 		return false
+	if not data.get("state") is Dictionary or not data.get("calendar") is Dictionary:
+		return false
+	var date: Dictionary = data["calendar"]
+	if int(date.get("day", 0)) < 1 or int(date.get("day", 0)) > Calendar.total_days + 1 or int(date.get("slot", -1)) not in [0, 1, 2]:
+		return false
+	for section in ["economy", "story", "social"]:
+		if not data.get(section, {}) is Dictionary:
+			return false
 	GameState.from_dict(data["state"])
 	Economy.from_dict(data.get("economy", {}))
 	Story.from_dict(data.get("story", {}))
@@ -55,6 +64,8 @@ func save_game(slot: int = 1) -> bool:
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(snapshot(), "\t"))
+	f.flush()
+	f.close()
 	saved.emit(slot)
 	return true
 

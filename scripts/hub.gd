@@ -45,6 +45,8 @@ var event_slot := ""
 var hint_text := ""
 var current_bg := ""
 var current_music := ""
+var auto_signature := ""
+var brand: Label
 
 func _ready() -> void:
 	theme = _make_theme()
@@ -70,8 +72,8 @@ func _ready() -> void:
 	margin.add_child(shell)
 	top = BoxContainer.new()
 	shell.add_child(top)
-	var brand := _label(top, "ЛИСОГІРСЬКА КОЛЕГІЯ", 25)
-	brand.autowrap_mode = TextServer.AUTOWRAP_OFF
+	brand = _label(top, "ЛИСОГІРСЬКА КОЛЕГІЯ", 25)
+	brand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	brand.modulate = GOLD
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status = _label(top, "", 16)
@@ -293,6 +295,10 @@ func _changed() -> void:
 
 func _title_screen() -> void:
 	started = false
+	status.hide()
+	memory_bar.hide()
+	brand.hide()
+	notice.text = ""
 	_show_art("title")
 	_set_music("kobza_theme")
 	hub_view.show()
@@ -300,26 +306,46 @@ func _title_screen() -> void:
 	nav.hide()
 	_clear(page)
 	location.text = "ПІД ЛИСОЮ ГОРОЮ  ·  ІСТОРІЯ ПРО СЛОВА"
-	_label(page, "Лисогірська Колегія", 44)
+	_label(page, "Лисогірська Колегія", 38).modulate = GOLD
 	_label(page, "120 днів. Чотири доми. Сім складів Імені вітру.", 23)
 	_label(page, "У глибині землі є школа, де слово має вагу. Увійди, якщо готовий пам'ятати.")
-	_button(page, "Нова історія", _new_game)
-	_button(page, "Продовжити зі збереження", _load_game, not Game.has_save())
+	_button(page, "Нова історія", _confirm_new_game)
+	_button(page, "Продовжити подорож", _load_game.bind(Game.AUTO_SLOT), not Game.has_save(Game.AUTO_SLOT))
+	_button(page, "Завантажити ручне збереження", _load_game, not Game.has_save())
 	_button(page, "Звук: увімкнути / вимкнути", _toggle_sound)
 	_illustration(page, "title", 160)
+
+func _confirm_new_game() -> void:
+	if not Game.has_save(Game.AUTO_SLOT):
+		_new_game()
+		return
+	var confirm := ConfirmationDialog.new()
+	confirm.dialog_text = "Почати нову історію? Автозбереження попередньої подорожі буде замінено. Ручне збереження залишиться."
+	confirm.ok_button_text = "Почати"
+	confirm.cancel_button_text = "Назад"
+	add_child(confirm)
+	confirm.confirmed.connect(func():
+		confirm.queue_free()
+		_new_game())
+	confirm.canceled.connect(confirm.queue_free)
+	confirm.popup_centered(Vector2i(mini(340, int(size.x) - 24), 180))
 
 func _new_game() -> void:
 	Game.new_game()
 	_start_hub()
 
-func _load_game() -> void:
-	if Game.load_game():
+func _load_game(slot: int = 1) -> void:
+	if Game.load_game(slot):
 		_start_hub()
 	else:
 		_notify("Не вдалося завантажити збереження.")
 
 func _start_hub() -> void:
 	started = true
+	status.show()
+	memory_bar.show()
+	brand.show()
+	auto_signature = ""
 	ending = Story.finished_ending
 	credits_requested = false
 	event_slot = ""
@@ -337,9 +363,17 @@ func _select(value: String) -> void:
 	page_scroll.scroll_vertical = 0
 	_render()
 
+func _autosave() -> void:
+	if not started or Dialogue.is_active():
+		return
+	var signature := JSON.stringify(Game.snapshot())
+	if signature != auto_signature and Game.save_game(Game.AUTO_SLOT):
+		auto_signature = signature
+
 func _render() -> void:
 	if not started or Dialogue.is_active():
 		return
+	_autosave()
 	if ending != "":
 		_show_ending()
 		return
@@ -350,7 +384,7 @@ func _render() -> void:
 	_refresh_status()
 	location.text = "КОЛЕГІЯ  /  " + tab.to_upper()
 	var courtyard := _courtyard_id()
-	var view_id: String = str({"Лавка":"lavka", "Магія":"classroom", "Ремесла":"workshop_wax", "Друзі":"dorm"}.get(tab, courtyard))
+	var view_id: String = str({"Лавка":"lavka", "Магія":"classroom", "Ремесла":"workshop_wax", "Друзі":"dorm", "Журнал":"library_table", "Квести":"library_ledgers", "Інвентар":"dorm", "Календар":"library", "Збереження":"dorm_night"}.get(tab, courtyard))
 	_show_art(view_id)
 	_set_music(["hub_theme", "winter_theme", "spring_theme", "summer_theme"][Calendar.season_index()])
 	var blocked: String = Story.blocking_scene()
@@ -364,12 +398,14 @@ func _render() -> void:
 	match tab:
 		"Двір":
 			_illustration(page, courtyard, 128)
-			_label(page, "%s · Дім %s" % [GameState.hero_name if GameState.hero_name != "" else "Вступник", GameState.house_name()])
+			_character_card(page, _portrait_id("hero"), GameState.hero_name if GameState.hero_name != "" else "Вступник", "Дім " + GameState.house_name())
 			_label(page, title, 22)
 			_label(page, "Пам'ять %d/%d — %s" % [GameState.memory, GameState.memory_cap(), GameState.memory_tier_text()])
 			for id in Story.optional_scenes():
 				_button(page, _scene_title(str(id)), _begin.bind(str(id)), blocked != "")
 			if blocked == "":
+				_tuition_summary()
+				_button(page, "Знайти оплачуване замовлення", _select.bind("Ремесла"))
 				var key := "%d:%d" % [Calendar.day, Calendar.slot]
 				if event_slot != key:
 					event_slot = key
@@ -390,15 +426,20 @@ func _render() -> void:
 			for id in Story.quests:
 				var q: Dictionary = Story.quests[id]
 				var state: String = Story.quest_state(id)
+				if state == "":
+					continue
 				_label(page, "%s · %s" % [q.get("title", id), {"active":"У процесі", "done":"Завершено", "":"Не відкрито"}.get(state, state)], 21)
 				_label(page, str(q.get("desc", "")), 16)
 		"Інвентар":
 			if GameState.inventory.is_empty():
 				_label(page, "Торбинка порожня.")
 			for item in GameState.inventory:
-				_label(page, "%s × %s" % [item, GameState.inventory[item]])
+				_label(page, "%s × %s" % [_item_name(item), GameState.inventory[item]])
 				_button(page, "Продати", _sell.bind(str(item)), blocked != "")
-			_label(page, "Відомі Слова: " + ", ".join(PackedStringArray(GameState.known_words)))
+			var words := PackedStringArray()
+			for word in GameState.known_words:
+				words.append(str(Magic.words.get(word, {}).get("name", word)))
+			_label(page, "Відомі Слова: " + ", ".join(words))
 		"Друзі":
 			_friends(blocked != "")
 		"Магія":
@@ -409,9 +450,44 @@ func _render() -> void:
 			_orders(blocked != "")
 			_button(page, "Тренувати знаки", _practice_sign, blocked != "")
 		"Збереження":
+			_label(page, "Автозбереження після кожної завершеної дії.", 16)
 			_button(page, "Зберегти у слот 1", _save)
 			_button(page, "Завантажити слот 1", _load_game, not Game.has_save())
 			_button(page, "Звук: увімкнути / вимкнути", _toggle_sound)
+
+const ITEM_NAMES := {"pysanka":"Писанка", "potion":"Зілля", "rushnyk":"Рушник", "jug":"Глек", "horseshoe":"Підкова", "flute":"Сопілка", "pie":"Пиріжок"}
+
+func _item_name(id: String) -> String:
+	return str(ITEM_NAMES.get(id, id))
+
+func _character_card(parent: Node, id: String, name_text: String, subtitle: String) -> void:
+	var card := HBoxContainer.new()
+	card.add_theme_constant_override("separation", 14)
+	parent.add_child(card)
+	var photo := TextureRect.new()
+	photo.texture = art.portrait(id)
+	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	photo.custom_minimum_size = Vector2(82, 100)
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(photo)
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(details)
+	_label(details, name_text, 23).modulate = GOLD
+	_label(details, subtitle, 16)
+
+func _tuition_summary() -> void:
+	for date in Calendar.tuition_dates:
+		var semester := int(date["semester"])
+		if Economy.tuition_status(semester) == "paid":
+			continue
+		var cost := Economy.tuition_for(semester)
+		var due_day := int(date["day"])
+		_label(page, "Навчання: %d талан · термін — день %d · бракує %d дрібок" % [cost, due_day, maxi(0, cost * GameState.DRIBKY_PER_TALAN - GameState.dribky)], 16)
+		_button(page, "Сплатити навчання", _tuition.bind(semester), not GameState.can_afford(cost * GameState.DRIBKY_PER_TALAN))
+		break
 
 func _calendar() -> void:
 	_label(page, "%s · день %d із %d · %s" % [Calendar.season_name(), Calendar.day, Calendar.total_days, Calendar.slot_name()])
@@ -432,11 +508,11 @@ func _calendar() -> void:
 func _friends(blocked: bool) -> void:
 	for friend in GameState.FRIENDS:
 		var id := str(friend)
-		_label(page, "%s · Довіра %d/%d" % [FRIEND_NAMES.get(id, id), GameState.trust_of(id), GameState.TRUST_MAX], 21)
+		_character_card(page, id, str(FRIEND_NAMES.get(id, id)), "Довіра %d/%d" % [GameState.trust_of(id), GameState.TRUST_MAX])
 		_button(page, "Провести час", _hang_out.bind(id), blocked or not Social.can_hang_out(id))
 		for item in GameState.inventory:
 			if int(GameState.inventory[item]) > 0:
-				_button(page, "Подарувати " + str(item), _gift.bind(id, str(item)), blocked)
+				_button(page, "Подарувати " + _item_name(str(item)), _gift.bind(id, str(item)), blocked)
 
 func _hang_out(id: String) -> void:
 	if not Social.hang_out(id):
@@ -769,7 +845,7 @@ func _play(player: AudioStreamPlayer, folder: String, id: String) -> void:
 func _finished(id: String) -> void:
 	ending = id
 	if not Dialogue.is_active():
-		_show_ending()
+		_render()
 
 func _show_ending() -> void:
 	dialog_view.hide()
