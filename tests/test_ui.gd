@@ -80,11 +80,21 @@ func _run() -> void:
 			mini.elapsed = float(note["t"])
 			mini._process(0.0)
 			_check(mini.lane_labels[int(note["lane"])].text.contains("ЗАРАЗ"), "Rhythm target cue missing")
-			mini._hit(int(note["lane"]))
-			_check(note["state"] == "perfect", "Slow rhythm did not score a correct hit")
-			mini.bell_player.stop()
-			mini.bell_player.stream = null
-			mini.running = false
+			var outcomes: Array[bool] = []
+			mini.completed.connect(func(ok: bool, _score: float):
+				outcomes.append(ok)
+				# Dialogue/workshop listeners can detach the widget during the final key event.
+				mini.bell_player.stop()
+				mini.bell_player.stream = null
+				remove_child(mini))
+			for next_note in mini.game.notes:
+				mini.elapsed = float(next_note["t"])
+				var key := InputEventKey.new()
+				key.keycode = KEY_1 + int(next_note["lane"])
+				key.pressed = true
+				mini._unhandled_key_input(key)
+				_check(next_note["state"] == "perfect", "A timed rhythm key was not scored")
+			_check(outcomes == [true] and not mini.is_inside_tree(), "Rhythm did not complete exactly once")
 			await get_tree().create_timer(0.3).timeout
 		mini.queue_free()
 		await get_tree().process_frame
