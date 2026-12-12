@@ -402,6 +402,8 @@ func _render() -> void:
 			_illustration(page, courtyard, 128)
 			if GameState.hero_name != "":
 				_character_card(page, _portrait_id("hero"), GameState.hero_name, "Дім " + GameState.house_name())
+				if GameState.house != "":
+					_label(page, "Знання %d · Відвага %d · Хитрість %d · Співчуття %d" % [GameState.stats["knowledge"], GameState.stats["courage"], GameState.stats["cunning"], GameState.stats["empathy"]], 16).modulate = Color(HOUSE_COLORS[GameState.house])
 			_label(page, title, 22)
 			_label(page, "Пам'ять %d/%d — %s" % [GameState.memory, GameState.memory_cap(), GameState.memory_tier_text()])
 			for id in Story.optional_scenes():
@@ -458,6 +460,7 @@ func _render() -> void:
 			_button(page, "Завантажити слот 1", _load_game, not Game.has_save())
 			_button(page, "Звук: увімкнути / вимкнути", _toggle_sound)
 
+const HOUSE_COLORS := {"verba":"#90c4ab", "vovk":"#e5a5ad", "polyn":"#e9ac7c", "hrim":"#b2c9ff"}
 const ITEM_NAMES := {"pysanka":"Писанка", "potion":"Зілля", "rushnyk":"Рушник", "jug":"Глек", "horseshoe":"Підкова", "flute":"Сопілка", "pie":"Пиріжок"}
 
 func _item_name(id: String) -> String:
@@ -494,6 +497,29 @@ func _tuition_summary() -> void:
 
 func _calendar() -> void:
 	_label(page, "%s · день %d із %d · %s" % [Calendar.season_name(), Calendar.day, Calendar.total_days, Calendar.slot_name()])
+	_label(page, "Найближчі події", 23).modulate = GOLD
+	var schedule: Array = []
+	schedule.append_array(Calendar.holidays)
+	schedule.append_array(Calendar.tuition_dates)
+	schedule.append_array(Calendar.exams)
+	schedule.sort_custom(func(a, b): return int(a["day"]) < int(b["day"]))
+	var shown := 0
+	for event in schedule:
+		var day := int(event["day"])
+		if day < Calendar.day:
+			continue
+		var name_text := str(event.get("name", "Подія"))
+		if event.has("semester"):
+			if Economy.tuition_status(int(event["semester"])) == "paid":
+				continue
+			name_text += " · %d талан" % Economy.tuition_for(int(event["semester"]))
+		_label(page, "%s · %s" % ["Сьогодні" if day == Calendar.day else "День %d (через %d)" % [day, day - Calendar.day], name_text], 16)
+		shown += 1
+		if shown >= 3:
+			break
+	if shown == 0:
+		_label(page, "Запланованих подій більше немає.", 16)
+	_label(page, "Навчальний рік", 23).modulate = GOLD
 	var grid := GridContainer.new()
 	calendar_grid = grid
 	grid.columns = 5 if size.x < 720 else 10
@@ -503,10 +529,15 @@ func _calendar() -> void:
 		l.custom_minimum_size = Vector2(56, 28)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.modulate = GOLD if d == Calendar.day else (Color("#839189") if d < Calendar.day else PAPER)
+		if d == Calendar.day:
+			l.text = "[%d]" % d
 	var holiday: Dictionary = Calendar.holiday_today()
 	if not holiday.is_empty():
 		_label(page, "Свято: " + str(holiday.get("name", holiday.get("id", ""))))
-	_label(page, "Ранок  ·  День  ·  Вечір")
+	_label(page, "Кубок чотирьох домів", 23).modulate = GOLD
+	for result in Story.cup_standings():
+		var house_id := str(result["house"])
+		_label(page, "%s · %d очок%s" % [GameState.HOUSE_NAMES[house_id], result["points"], " · твій дім" if house_id == GameState.house else ""], 19).modulate = Color(HOUSE_COLORS[house_id])
 
 func _friends(blocked: bool) -> void:
 	for friend in GameState.FRIENDS:
