@@ -37,7 +37,7 @@ for width, height in [(390, 844), (1152, 648)]:
             # Locate a visible action by its theme color, outside desktop navigation.
             with Image.open(path) as frame:
                 rgb = frame.convert("RGB")
-                x = int(width * 0.74)
+                x = int(width * 0.90)
                 rows = [y for y in range(top, height - 30)
                         if all(abs(a - b) < 5 for a, b in zip(rgb.getpixel((x, y)), (41, 54, 68)))]
                 runs = []

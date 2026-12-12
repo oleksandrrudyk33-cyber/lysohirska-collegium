@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: collegium-pages
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -17,16 +20,24 @@ jobs:
           mkdir -p "$HOME/.local/share/godot/export_templates"
           cp -r /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
       - name: Import, test and export
+        shell: bash
         run: |
-          godot --headless --editor --import
-          godot --headless res://tests/test_main.tscn
-          godot --headless res://tests/test_ui.tscn
+          set -o pipefail
+          run_checked() {
+            "$@" 2>&1 | tee /tmp/godot-check.log
+            if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|ERROR:' /tmp/godot-check.log; then
+              exit 1
+            fi
+          }
+          run_checked godot --headless --editor --import
+          run_checked godot --headless res://tests/test_main.tscn
+          run_checked godot --headless res://tests/test_ui.tscn
           mkdir -p /tmp/game
           godot --headless --export-release Web /tmp/game/index.html
           test -s /tmp/game/index.wasm
           test -s /tmp/game/index.pck
           cd /tmp/game
-          timeout 120 godot --headless --main-pack index.pck res://tests/test_ui.tscn
+          run_checked timeout 120 godot --headless --main-pack index.pck res://tests/test_ui.tscn
       - uses: actions/upload-artifact@v4
         with:
           name: web-game
