@@ -93,10 +93,10 @@ func _run() -> void:
 	hub._line({"id":"hero", "text":"Тут я."})
 	_check(hub.portrait.texture.region == hub.art.portrait("hero_female").region and hub.portrait.texture.atlas == hub.art.portrait("hero_female").atlas, "Incorrect heroine portrait")
 	hub._select("Квести")
-	var order_button = null
+	var order_button: Button = null
 	for child in hub.page.get_children():
-		if child is Button and child.text.begins_with(Economy.crafts["vypikannia"].display_name):
-			order_button = child
+		if child.has_meta("craft_id") and child.get_meta("craft_id") == "vypikannia":
+			order_button = child.find_children("*", "Button", true, false)[0] as Button
 	_check(order_button != null and not order_button.disabled, "Baking order unavailable")
 	if order_button != null and not order_button.disabled:
 		var balance := GameState.dribky
@@ -105,6 +105,23 @@ func _run() -> void:
 		for ingredient in kitchen.recipe.duplicate():
 			kitchen._select(ingredient)
 		_check(GameState.dribky > balance and GameState.counter("orders_vypikannia") == 1, "Completed order failed to pay")
+	for craft_id in Economy.crafts:
+		if craft_id == "vypikannia":
+			continue
+		_check(Story.blocking_scene() == "", "Work slot blocked prematurely")
+		if Story.blocking_scene() != "":
+			break
+		var before := GameState.dribky
+		hub._craft_preview(craft_id)
+		var workshop = hub.page.get_child(-1)
+		if not workshop.recipe.is_empty():
+			for ingredient in workshop.recipe.duplicate():
+				workshop._select(ingredient)
+		elif craft_id == "kovalstvo":
+			workshop._rhythm_finished(true, 0.8)
+		else:
+			workshop._drawing_finished(true, 0.8)
+		_check(GameState.dribky > before and GameState.counter("orders_" + craft_id) == 1, "Order failed: " + craft_id)
 	_check(Game.has_save(Game.AUTO_SLOT), "Automatic checkpoint missing")
 	var saved_money := GameState.dribky
 	var saved_day := Calendar.day

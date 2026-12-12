@@ -614,16 +614,44 @@ func _orders(blocked: bool) -> void:
 	_label(page, "Обери виріб і виконай роботу. Оплата залежить від якості. Одне замовлення займає один слот.", 16)
 	for id in Economy.crafts:
 		var craft: Craft = Economy.crafts[id]
-		var level := maxi(1, GameState.craft_level(id))
+		var learned := GameState.craft_level(id)
+		var level := maxi(1, learned)
 		var count := GameState.counter("orders_" + str(id))
-		_button(page, "%s · %s · від %d др. · виконано %d" % [craft.display_name, craft.product, roundi(craft.income_dribky(level) * 0.5), count], _craft_preview.bind(id), blocked)
+		var pay := craft.income_dribky(level)
+		var frame := PanelContainer.new()
+		page.add_child(frame)
+		var margin := MarginContainer.new()
+		for side in ["left", "right", "top", "bottom"]:
+			margin.add_theme_constant_override("margin_" + side, 8)
+		frame.add_child(margin)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		margin.add_child(row)
+		var thumbnail := TextureRect.new()
+		thumbnail.texture = art.background(WORKSHOP_ART[id])
+		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumbnail.custom_minimum_size = Vector2(88, 100)
+		thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(thumbnail)
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(details)
+		_label(details, craft.display_name, 20).modulate = GOLD
+		_label(details, craft.product, 16)
+		_label(details, "%s · виконано %d" % ["Учень" if learned == 0 else "Рівень %d" % learned, count], 15)
+		_button(details, "Взяти роботу · %d–%d д." % [roundi(pay * 0.5), roundi(pay * 1.5)], _craft_preview.bind(id), blocked)
+		frame.set_meta("craft_id", id)
 
 func _craft_preview(id: String) -> void:
+	if Story.blocking_scene() != "":
+		return
 	var craft: Craft = Economy.crafts[id]
 	_clear(page)
 	_label(page, craft.display_name, 32)
 	_illustration(page, WORKSHOP_ART[id], 124)
 	_label(page, "Наставник: " + craft.mentor + " · Виріб: " + craft.product)
+	_label(page, craft.minigame + " · 1 слот", 16)
 	var workshop = load("res://scripts/craft_workshop.gd").new()
 	page.add_child(workshop)
 	workshop.finished.connect(func(quality: float): _work(id, quality))
