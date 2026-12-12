@@ -87,6 +87,7 @@ func _ready() -> void:
 	location.modulate = GOLD
 	notice = _label(shell, "", 15)
 	notice.modulate = GOLD
+	notice.hide()
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_child(panel)
@@ -278,6 +279,7 @@ func _clear(parent: Node) -> void:
 
 func _notify(value: String) -> void:
 	notice.text = value
+	notice.visible = not value.is_empty()
 
 func _refresh_status() -> void:
 	status.text = "%s  |  %s  |  %s  |  %d/7" % ["%s · %d/120" % [Calendar.season_name(), Calendar.day], Calendar.slot_name(), GameState.money_text(), GameState.syllable_count()]
@@ -298,7 +300,7 @@ func _title_screen() -> void:
 	status.hide()
 	memory_bar.hide()
 	brand.hide()
-	notice.text = ""
+	_notify("")
 	_show_art("title")
 	_set_music("kobza_theme")
 	hub_view.show()
@@ -398,7 +400,8 @@ func _render() -> void:
 	match tab:
 		"Двір":
 			_illustration(page, courtyard, 128)
-			_character_card(page, _portrait_id("hero"), GameState.hero_name if GameState.hero_name != "" else "Вступник", "Дім " + GameState.house_name())
+			if GameState.hero_name != "":
+				_character_card(page, _portrait_id("hero"), GameState.hero_name, "Дім " + GameState.house_name())
 			_label(page, title, 22)
 			_label(page, "Пам'ять %d/%d — %s" % [GameState.memory, GameState.memory_cap(), GameState.memory_tier_text()])
 			for id in Story.optional_scenes():
@@ -412,7 +415,7 @@ func _render() -> void:
 					event_offer = Story.roll_event()
 				if event_offer != "":
 					_button(page, "Несподівана подія", _begin_event)
-			_button(page, "Наступний слот →", _advance, blocked != "")
+			_button(page, "Наступний слот", _advance, blocked != "")
 			_button(page, "Відпочити до ранку", _sleep, blocked != "")
 		"Календар":
 			_calendar()
@@ -676,6 +679,7 @@ func _scene_started(id: String) -> void:
 	dialog_view.show()
 	location.text = "ІСТОРІЯ  /  " + _scene_title(id)
 	speaker.text = ""
+	_notify("")
 	portrait.hide()
 	dialogue_text.text = ""
 	hint_text = ""
@@ -698,7 +702,7 @@ func _line(line: Dictionary) -> void:
 		dialogue_text.text = "(" + note + ")\n" + dialogue_text.text
 	if line.get("gap", false):
 		speaker.text += " · уривки пам'яті"
-	_button(actions, "Далі →", Dialogue.advance)
+	_button(actions, "Далі", Dialogue.advance)
 
 func _choices(options: Array) -> void:
 	_clear(actions)

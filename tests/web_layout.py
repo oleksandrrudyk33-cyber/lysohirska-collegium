@@ -33,12 +33,12 @@ for width, height in [(390, 844), (1152, 648)]:
                 return max(ImageStat.Stat(image.convert("RGB")).stddev) > 12
         wait.until(frame_rendered)
 
-        def click_first_button(path):
+        def click_first_button(path, top=80):
             # Locate a visible action by its theme color, outside desktop navigation.
             with Image.open(path) as frame:
                 rgb = frame.convert("RGB")
                 x = int(width * 0.74)
-                rows = [y for y in range(80, height - 30)
+                rows = [y for y in range(top, height - 30)
                         if all(abs(a - b) < 5 for a, b in zip(rgb.getpixel((x, y)), (41, 54, 68)))]
                 runs = []
                 for y in rows:
@@ -56,7 +56,7 @@ for width, height in [(390, 844), (1152, 648)]:
 
         previous = output / f"title-{width}.png"
         for name in ["courtyard", "dialogue"]:
-            click_first_button(previous)
+            click_first_button(previous, 240 if width < 720 and name == "dialogue" else 80)
             path = output / f"{name}-{width}.png"
             def changed(driver):
                 driver.save_screenshot(str(path))
