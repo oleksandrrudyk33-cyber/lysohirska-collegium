@@ -33,7 +33,7 @@ for width, height in [(390, 844), (1152, 648)]:
                 return max(ImageStat.Stat(image.convert("RGB")).stddev) > 12
         wait.until(frame_rendered)
 
-        def click_first_button(path, top=80):
+        def click_first_button(path, top=80, index=0):
             # Locate a visible action by its theme color, outside desktop navigation.
             with Image.open(path) as frame:
                 rgb = frame.convert("RGB")
@@ -46,7 +46,7 @@ for width, height in [(390, 844), (1152, 648)]:
                         runs[-1].append(y)
                     else:
                         runs.append([y])
-                button = next((run for run in runs if len(run) >= 25), None)
+                button = [run for run in runs if len(run) >= 25][index]
                 assert button, f"No visible action button at {width}"
                 cy = button[len(button) // 2]
             actions = ActionBuilder(browser)
@@ -55,8 +55,15 @@ for width, height in [(390, 844), (1152, 648)]:
             actions.perform()
 
         previous = output / f"title-{width}.png"
-        for name in ["courtyard", "dialogue"]:
-            click_first_button(previous, 240 if width < 720 and name == "dialogue" else 80)
+        for name in ["courtyard", "campus", "menu", "dialogue"]:
+            if name == "menu":
+                actions = ActionBuilder(browser)
+                actions.pointer_action.move_to_location(50, 32)
+                actions.pointer_action.click()
+                actions.perform()
+            else:
+                click_first_button(previous, 240 if width < 720 and name != "courtyard" else 80,
+                                   int(name == "dialogue"))
             path = output / f"{name}-{width}.png"
             def changed(driver):
                 driver.save_screenshot(str(path))
@@ -64,7 +71,10 @@ for width, height in [(390, 844), (1152, 648)]:
                     return sum(ImageStat.Stat(ImageChops.difference(
                         before.convert("RGB"), after.convert("RGB"))).mean) > 12
             wait.until(changed)
-            time.sleep(0.5)
+            time.sleep(2 if name == "campus" else 0.5)
             browser.save_screenshot(str(path))
+            if name == "campus":
+                with Image.open(path) as frame:
+                    assert max(ImageStat.Stat(frame.convert("RGB")).stddev) > 12
             previous = path
 server.shutdown()
