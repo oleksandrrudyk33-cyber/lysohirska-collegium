@@ -342,7 +342,48 @@ func _load_game(slot: int = 1) -> void:
 	else:
 		_notify("Не вдалося завантажити збереження.")
 
+var campus_position := Vector3(0,0,12)
+var campus_yaw := 0.0
+var campus: Node3D
+
+func _walk() -> void:
+	if is_instance_valid(campus) or Dialogue.is_active() or not ending.is_empty():
+		return
+	var world := preload("res://scripts/campus.gd").new()
+	campus = world
+	world.spawn = campus_position
+	world.yaw = campus_yaw
+	var mandatory := Story.blocking_scene()
+	world.guide = "До брами  ·  " + _scene_title(mandatory) if mandatory != "" else "Оглянь двір або відкрий меню"
+	world.entered.connect(_arrive)
+	# Keep every ancestor of the 3D geometry visible, including on Godot 4.3.
+	for layer in [backdrop, bg, outer_margin]:
+		layer.hide()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(world)
+
+func _arrive(section: String) -> void:
+	if not is_instance_valid(campus):
+		return
+	campus_position = campus.hero.position
+	campus_yaw = campus.yaw
+	campus.process_mode = Node.PROCESS_MODE_DISABLED
+	campus.queue_free()
+	campus = null
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for layer in [backdrop, bg, outer_margin]:
+		layer.show()
+	if section == "Історія":
+		var mandatory := Story.blocking_scene()
+		_select("Двір")
+		if mandatory != "":
+			_begin(mandatory)
+	else:
+		_select(section)
+
 func _start_hub() -> void:
+	campus_position = Vector3(0,0,12)
+	campus_yaw = 0.0
 	started = true
 	status.show()
 	memory_bar.show()
@@ -393,6 +434,7 @@ func _render() -> void:
 	var chapter: Dictionary = Story.current_chapter()
 	var title: String = str(chapter.get("title", "Лисогірська Колегія"))
 	_label(page, tab, 31)
+	_button(page, "Вийти у 3D-двір", _walk)
 	if blocked != "":
 		_label(page, "Обов'язкова сцена · " + title, 18).modulate = GOLD
 		_button(page, "Пройти: " + _scene_title(blocked), _begin.bind(blocked))
