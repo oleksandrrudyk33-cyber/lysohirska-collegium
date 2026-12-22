@@ -356,7 +356,10 @@ func _walk() -> void:
 	var mandatory := Story.blocking_scene()
 	world.guide = "До брами  ·  " + _scene_title(mandatory) if mandatory != "" else "Оглянь двір або відкрий меню"
 	world.entered.connect(_arrive)
-	hide()
+	# Keep every ancestor of the 3D geometry visible, including on Godot 4.3.
+	for layer in [backdrop, bg, outer_margin]:
+		layer.hide()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(world)
 
 func _arrive(section: String) -> void:
@@ -367,7 +370,9 @@ func _arrive(section: String) -> void:
 	campus.process_mode = Node.PROCESS_MODE_DISABLED
 	campus.queue_free()
 	campus = null
-	show()
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	for layer in [backdrop, bg, outer_margin]:
+		layer.show()
 	if section == "Історія":
 		var mandatory := Story.blocking_scene()
 		_select("Двір")
