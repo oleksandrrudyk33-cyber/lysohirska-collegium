@@ -35,7 +35,7 @@ func material(hex: String) -> StandardMaterial3D:
 		m.emission_energy_multiplier = 3
 	elif hex == BRASS:
 		m.metallic = 0.62
-	else:
+	elif not OS.has_feature("web"):
 		var noise := FastNoiseLite.new()
 		noise.frequency = 0.065
 		var texture := NoiseTexture2D.new()
@@ -205,7 +205,7 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-29,-42,0)
 	sun.light_color = Color("ffdaab")
 	sun.light_energy = [1.65,2.1,0.22][Calendar.slot]
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not OS.has_feature("web")
 	sun.directional_shadow_max_distance = 38
 	add_child(sun)
 	box(Vector3(0,-0.18,0),Vector3(100,0.3,100),"d0dbe0" if winter else "394738")
@@ -269,6 +269,41 @@ func _ready() -> void:
 	note.add_theme_font_size_override("font_size",14)
 	note.add_theme_constant_override("outline_size",5)
 	_process(0)
+	if OS.has_feature("web"):
+		_check_render()
+
+# A sky with no meshes has no horizontal detail below the horizon.
+func _check_render() -> void:
+	await get_tree().create_timer(1.4).timeout
+	await RenderingServer.frame_post_draw
+	var frame := get_viewport().get_texture().get_image()
+	if frame == null or frame.is_empty():
+		return
+	frame.resize(64,40,Image.INTERPOLATE_BILINEAR)
+	if _empty_view(frame):
+		_simple_materials()
+
+func _empty_view(frame: Image) -> bool:
+	var hits := 0
+	for y in range(21,35):
+		var ref := frame.get_pixel(6,y)
+		for x in range(7,59):
+			var col := frame.get_pixel(x,y)
+			if absf(col.r-ref.r)+absf(col.g-ref.g)+absf(col.b-ref.b)>0.105:
+				hits += 1
+	return hits<18
+
+func _simple_materials() -> void:
+	camera.environment.fog_enabled = false
+	for obj in find_children("*","MeshInstance3D",true,false):
+		var src = obj.mesh.surface_get_material(0)
+		if src is StandardMaterial3D:
+			var plain := StandardMaterial3D.new()
+			plain.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			plain.albedo_color = src.albedo_color
+			plain.cull_mode = BaseMaterial3D.CULL_DISABLED
+			obj.material_override = plain
+			obj.visible = true
 
 func interact() -> void:
 	if target!="":
